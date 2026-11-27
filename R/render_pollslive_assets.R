@@ -13,7 +13,8 @@
 # L08/data/krabi.csv) and the felled trees (datasets::trees as stored in
 # L08/data/stromy.csv). The source copies are verified by line-ending-
 # independent SHA-256 hashes so that the check behaves the same on Windows
-# and Linux checkouts. Harder replacement questions approved 2026-10-19.
+# and Linux checkouts. Harder replacement questions approved 2026-10-19;
+# rounded evidence values for easier mental arithmetic approved 2026-11-26.
 
 here::i_am("R/render_pollslive_assets.R")
 
@@ -158,25 +159,118 @@ stopifnot(
   )
 )
 
-# Keyed answers of the approved questions, checked against the models
-rozdil_pri_30 <-
-  stats::coef(mod_interakce)[["pohlavisamec"]] +
-  30 * stats::coef(mod_interakce)[["delka_krunyre_mm:pohlavisamec"]]
+# Digits printed in the evidence: the questions are answered from these
+#   rounded values, so the keyed answers must hold for both the rounded and
+#   the exact numbers
+digits_q1 <- 2
+digits_q2 <- 0
+digits_q3 <- 3
 
-sklon_pri_35 <-
-  stats::coef(mod_stromy)[["prumer_cm"]] +
-  35 * stats::coef(mod_stromy)[["prumer_cm:vyska_m"]]
+delka_q1 <- 40
+vyska_q3 <- 13
+
+vec_koef_q1 <- stats::coef(mod_interakce)
+vec_koef_q3 <- stats::coef(mod_stromy)
+
+data_prumery <-
+  stats::aggregate(
+    delka_krunyre_mm ~ forma + pohlavi,
+    data = data_formy,
+    FUN = mean
+  )
+
+# Q1: difference male - female at 40 mm, keyed "asi -3 mm"
+rozdil_presne <-
+  vec_koef_q1[["pohlavisamec"]] +
+  delka_q1 * vec_koef_q1[["delka_krunyre_mm:pohlavisamec"]]
+
+rozdil_zaokrouhlene <-
+  round(vec_koef_q1[["pohlavisamec"]], digits_q1) +
+  delka_q1 * round(vec_koef_q1[["delka_krunyre_mm:pohlavisamec"]], digits_q1)
+
+# Q2: interaction = difference of the two male - female differences,
+#   keyed "asi -5 mm"
+vec_prumery_q2 <-
+  rlang::set_names(
+    round(data_prumery$delka_krunyre_mm, digits_q2),
+    paste(data_prumery$forma, data_prumery$pohlavi)
+  )
+
+interakce_zaokrouhlene <-
+  (vec_prumery_q2[["oranžová samec"]] - vec_prumery_q2[["oranžová samice"]]) -
+  (vec_prumery_q2[["modrá samec"]] - vec_prumery_q2[["modrá samice"]])
+
+# Q3: slope of diameter at 13 m, keyed "asi 0 m3 na 1 cm": the rounded
+#   coefficients cancel exactly (-0,065 + 13 * 0,005 = 0)
+sklon_presne <-
+  vec_koef_q3[["prumer_cm"]] +
+  vyska_q3 * vec_koef_q3[["prumer_cm:vyska_m"]]
+
+sklon_zaokrouhlene <-
+  round(vec_koef_q3[["prumer_cm"]], digits_q3) +
+  vyska_q3 * round(vec_koef_q3[["prumer_cm:vyska_m"]], digits_q3)
 
 stopifnot(
-  isTRUE(all.equal(round(rozdil_pri_30, 2), -1.76)),
-  isTRUE(
-    all.equal(
-      round(stats::coef(mod_formy)[["formaoranžová:pohlavisamec"]], 2),
-      -4.84
-    )
+  # Q1 keyed answer and distractors (+2 = coefficient only, +7 = wrong sign)
+  abs(rozdil_presne - (-3)) < 0.05,
+  abs(rozdil_zaokrouhlene - (-3)) < 0.5,
+  round(vec_koef_q1[["pohlavisamec"]]) == 2,
+  round(
+    vec_koef_q1[["pohlavisamec"]] -
+      delka_q1 * vec_koef_q1[["delka_krunyre_mm:pohlavisamec"]]
+  ) == 7,
+  # 40 mm lies inside the measured lengths of both sexes
+  all(
+    tapply(data_krabi$delka_krunyre_mm, data_krabi$pohlavi, min) < delka_q1
   ),
-  isTRUE(all.equal(round(sklon_pri_35, 3), 0.107)),
-  max(data_stromy$vyska_m) < 35
+  all(
+    tapply(data_krabi$delka_krunyre_mm, data_krabi$pohlavi, max) > delka_q1
+  ),
+  # Q2 keyed answer from the rounded means and from the model
+  interakce_zaokrouhlene == -5,
+  round(stats::coef(mod_formy)[["formaoranžová:pohlavisamec"]]) == -5,
+  vec_prumery_q2[["oranžová samec"]] - vec_prumery_q2[["oranžová samice"]] == -1,
+  vec_prumery_q2[["modrá samec"]] - vec_prumery_q2[["modrá samice"]] == 4,
+  vec_prumery_q2[["oranžová samice"]] - vec_prumery_q2[["modrá samice"]] == 7,
+  # Q3 keyed answer (exact -0,001), and 13 m lies below the measured heights
+  isTRUE(all.equal(round(sklon_presne, 3), -0.001)),
+  # In-range slopes named in the explanation: about +0,04 (21 m) and
+  #   +0,06 (25 m) m3 per cm, from the exact and from the rounded
+  #   coefficients alike
+  isTRUE(all.equal(
+    round(
+      vec_koef_q3[["prumer_cm"]] + 21 * vec_koef_q3[["prumer_cm:vyska_m"]],
+      2
+    ),
+    0.04
+  )),
+  isTRUE(all.equal(
+    round(vec_koef_q3[["prumer_cm"]], digits_q3) +
+      21 * round(vec_koef_q3[["prumer_cm:vyska_m"]], digits_q3),
+    0.04
+  )),
+  isTRUE(all.equal(
+    round(vec_koef_q3[["prumer_cm"]], digits_q3) +
+      25 * round(vec_koef_q3[["prumer_cm:vyska_m"]], digits_q3),
+    0.06
+  )),
+  isTRUE(all.equal(
+    round(
+      vec_koef_q3[["prumer_cm"]] + 25 * vec_koef_q3[["prumer_cm:vyska_m"]],
+      2
+    ),
+    0.06
+  )),
+  abs(sklon_zaokrouhlene) < 1e-9,
+  min(data_stromy$vyska_m) > vyska_q3,
+  # Coefficients quoted in option B and the explanation: -0,065 and 0,005
+  isTRUE(all.equal(round(vec_koef_q3[["prumer_cm"]], digits_q3), -0.065)),
+  isTRUE(all.equal(
+    round(vec_koef_q3[["prumer_cm:vyska_m"]], digits_q3),
+    0.005
+  )),
+  # Measured heights stated in the question text: 19,2-26,5 m
+  isTRUE(all.equal(round(range(data_stromy$vyska_m), 1), c(19.2, 26.5)))
 )
 
 #----------------------------------------------------------#
@@ -309,30 +403,27 @@ build_coefficient_card <- function(model, digits, units, title, subtitle) {
 graf_q1 <-
   build_coefficient_card(
     model = mod_interakce,
-    digits = 4,
+    digits = digits_q1,
     units = "Odhad (mm, mm/mm)",
     title = "Koeficienty modelu s interakcí: modří krabi",
     subtitle = paste0(
-      "zadni_sirka_mm ~ delka_krunyre_mm * pohlavi",
-      " · referenční skupina: samice"
+      "zadni_sirka_mm ~ delka_krunyre_mm * pohlavi\n",
+      nrow(data_krabi), " modrých krabů · referenční skupina: samice"
     )
   )
 
-save_quiz_plot(graf_q1, "l08-koeficienty-interakce.png", height = 4.2)
+save_quiz_plot(graf_q1, "l08-koeficienty-interakce.png", height = 4.4)
 
 #----------------------------------------------------------#
 # 5. Q2: four group means of carapace length -----
 #----------------------------------------------------------#
 
-data_prumery <-
-  stats::aggregate(
-    delka_krunyre_mm ~ forma + pohlavi,
-    data = data_formy,
-    FUN = mean
-  )
-
+# Means rounded to whole millimetres, as used in the question
 data_prumery$popisek <-
-  paste(format_card_value(data_prumery$delka_krunyre_mm, digits = 2), "mm")
+  paste(
+    format_card_value(data_prumery$delka_krunyre_mm, digits = digits_q2),
+    "mm"
+  )
 
 set.seed(900723)
 
@@ -412,7 +503,7 @@ vec_rozsah_vysek <-
 graf_q3 <-
   build_coefficient_card(
     model = mod_stromy,
-    digits = 5,
+    digits = digits_q3,
     units = "Odhad (m³, m³/cm, m³/m)",
     title = "Koeficienty modelu objemu dřeva",
     subtitle = paste0(

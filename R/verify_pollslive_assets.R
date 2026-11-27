@@ -13,11 +13,11 @@ here::i_am("R/verify_pollslive_assets.R")
 approved_assets <-
   c(
     "l08-koeficienty-interakce.png" =
-      "dc0b3b1d33b1139ed9b24175ddd5e47b17972c7b65a214db397e1e7c739154c1",
+      "4f3d573eed0f9e530d2afa74f577e6c32dc116ca7ae8d080dd5ce3e3b6e3bce0",
     "l08-ctyri-prumery.png" =
-      "9868f88ed65b55a06e060e7deff795b20eb24bca3bb1930f12b5d2ea57744656",
+      "02379e6a98d2e124bdfb309a8a674dda47e85f5f5a23a1c57a68656207a0b443",
     "l08-stromy-koeficienty.png" =
-      "650eacea1c0f352e31823c225bd6e18cca940514986897baf53fd284bdced75c"
+      "d31ed3ac6552e1cb315cb38b5a2f24a42c978bc789a381da22ce3c1576ef9037"
   )
 
 asset_paths <-

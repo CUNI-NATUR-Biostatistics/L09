@@ -93,7 +93,8 @@
 #   diagnostiky a interpretovatelnosti a pojmenovat její omezení.
 #
 # Navazujeme na předchozí lekce: datové rámce, faktory, lm(), vzorce
-# s + a *, predict(), residua, Q–Q grafy a vliv jednotlivých pozorování.
+# s + a *, predict(), residua, jejich histogramy a Q–Q grafy a vliv
+# jednotlivých pozorování.
 # Nové funkce vysvětlujeme vždy u úlohy, kde je poprvé potřebujete.
 
 #--------------------------------------------------#
@@ -129,7 +130,10 @@ data_stromy$druh_stromu <-
 # hmotnost_vetvi_kg ... suchá hmotnost větví v kg.
 # Zdroj: allometry, lgrdata 0.1.1, John Marshall, University of Idaho, CC0.
 # Podrobnosti najdete na webu kurzu v odkazu „Původ dat o allometrii stromů“.
-# Pozor: jde o jiné stromy než v minulé lekci. Tam výška pomáhala odhadnout
+# Každý strom je v tabulce jen jednou. Dokumentace dat neuvádí, jak byly
+# stromy vybrány, proto je bereme jako nezávislá pozorování. Nezávislost
+# posuzujeme podle způsobu sběru dat, ne podle grafu.
+# Pozor: jde o jiné stromy než v minulé lekci. Tam výška pomáhala predikovat
 # objem dřeva, byla tedy prediktorem; tady je výška odezvou.
 #
 # Druhy budeme v grafech rozlišovat barvou i tvarem bodu, proto si
@@ -164,8 +168,8 @@ vec_symboly_druhu <-
 #                         (model s interakcí).
 #
 # Faktor se třemi úrovněmi přidá do modelu dva koeficienty (kontrasty).
-# Každý vyjadřuje rozdíl jedné úrovně oproti referenční úrovni. Referenční
-# druh je první v levels(x = data_stromy$druh_stromu).
+# Každý vyjadřuje rozdíl jedné úrovně oproti referenční skupině. Referenční
+# skupinou je druh, který je první v levels(x = data_stromy$druh_stromu).
 #
 # Výběr z tabulky:
 # - $ vybírá sloupec podle jména, například data_stromy$vyska_stromu_m.
@@ -297,7 +301,7 @@ coef(object = mod_spolecny)
 ## Co se změnilo na přímkách? -----
 #--------------------------------------------------#
 # Abychom modely viděli, nakreslíme jejich přímky do grafu. K tomu
-# potřebujeme tabulku průměrů kmene, pro které model odhadne výšku.
+# potřebujeme tabulku průměrů kmene, pro které model predikuje výšku.
 # Následující kód tuto tabulku vytvoří; spusťte ho beze změn.
 # - seq() vytvoří 40 rovnoměrně rozložených průměrů od 7 do 69 cm.
 #   Tento rozsah leží uvnitř naměřených průměrů každého druhu.
@@ -314,7 +318,7 @@ data_predikce <-
     druh_stromu = levels(x = data_stromy$druh_stromu)
   )
 # Ukázka: predikce výšky podle společné přímky uložíme do nového sloupce.
-# predict() spočítá odhad pro každý řádek tabulky data_predikce.
+# predict() spočítá predikci pro každý řádek tabulky data_predikce.
 data_predikce$odhad_spolecny_m <-
   predict(
     object = mod_spolecny,
@@ -389,7 +393,7 @@ vec_radky_menziesii <- data_predikce$druh_stromu == "Pseudotsuga menziesii"
 
 # Nápověda 1:
 # Stejný postup, jiný model: graf se liší jen tím, kterou odhadnutou přímku
-# zakreslíte. Co se ve výpočtu odhadů změní, když změníte model?
+# zakreslíte. Co se ve výpočtu predikcí změní, když změníte model?
 #
 # Nápověda 2:
 # V predict() změňte jen object, newdata = data_predikce ponechte. V kopiích
@@ -397,7 +401,7 @@ vec_radky_menziesii <- data_predikce$druh_stromu == "Pseudotsuga menziesii"
 # x = ... ani výběr řádků v hranatých závorkách neměňte.
 #
 # Očekávaný výsledek:
-# Každý nový sloupec obsahuje 120 odhadů. U společné přímky se přímky
+# Každý nový sloupec obsahuje 120 predikcí. U společné přímky se přímky
 # všech tří druhů překrývají. Přímky posunu mezi druhy jsou rovnoběžné.
 # Přímky modelu Různé sklony mají různé sklony.
 #
@@ -603,9 +607,10 @@ AIC(object = mod_spolecny)
 # Neříká, zda dobře vystihuje tvar vztahu. To ověříme diagnostickými grafy.
 #
 # Graf residuí proti odhadnutým hodnotám: pokud model vztah vystihuje,
-# body jsou kolem nulové čáry rozptýlené bez zřetelného vzoru. Kostru
-# zkopírujte do řešení, odstraňte # a spusťte ji až po vytvoření
-# mod_aditivni v U02:
+# body jsou kolem nulové čáry rozptýlené bez zřetelného vzoru. Pokud
+# residua tvoří oblouk, jde o nelinearitu: přímka nevystihuje zakřivený
+# tvar vztahu. Kostru zkopírujte do řešení, odstraňte # a spusťte ji až
+# po vytvoření mod_aditivni v U02:
 # plot(
 #   x = fitted(object = mod_aditivni),
 #   y = residuals(object = mod_aditivni),
@@ -615,13 +620,21 @@ AIC(object = mod_spolecny)
 #   ylab = "Residuum (m)"
 # )
 # abline(h = 0, lty = 2)
+# Histogram residuí ukazuje jejich rozdělení stejně jako v minulé lekci.
+# Pokud model sedí, má zhruba tvar jednoho souměrného zvonu kolem nuly:
+# hist(
+#   x = residuals(object = mod_aditivni),
+#   main = "Histogram residuí",
+#   xlab = "Residuum (m)",
+#   ylab = "Počet stromů"
+# )
 # Q–Q graf porovnává residua s normálním rozdělením. Pokud jsou residua
 # přibližně normální, body leží blízko přímky. qqnorm(y = ...) nakreslí
 # body, qqline(y = ...) přímku.
 #
-# Cookova vzdálenost měří, jak moc by se změnily odhadnuté hodnoty,
-# kdybychom jeden strom vynechali. cooks.distance(model = ...) ji vrátí
-# pro každý strom.
+# Cookovu vzdálenost znáte z minulých lekcí: měří, jak moc by se změnily
+# odhadnuté hodnoty, kdybychom jeden strom vynechali.
+# cooks.distance(model = ...) ji vrátí pro každý strom.
 # V grafu ji zobrazíme svislými úsečkami (plot() s type = "h");
 # seq_along() vytvoří pořadová čísla stromů 1, 2, 3, ... pro osu x.
 # Přerušovaná čára ve výšce 4/n je jen orientační: stromy nad ní stojí
@@ -655,11 +668,12 @@ AIC(object = mod_spolecny)
 # Zadání:
 # Pracujte s mod_aditivni.
 # 1. Nakreslete graf residuí proti odhadnutým hodnotám podle kostry výše.
-# 2. Nakreslete Q–Q graf residuí s přímkou.
-# 3. Cookovy vzdálenosti uložte jako vec_cook a nakreslete jejich graf
+# 2. Nakreslete histogram residuí.
+# 3. Nakreslete Q–Q graf residuí s přímkou.
+# 4. Cookovy vzdálenosti uložte jako vec_cook a nakreslete jejich graf
 #    s čarou 4/n.
-# 4. Spočítejte, kolik stromů leží nad čarou 4/n.
-# 5. U každého grafu napište do komentáře, co ukazuje a co z něj naopak
+# 5. Spočítejte, kolik stromů leží nad čarou 4/n.
+# 6. U každého grafu napište do komentáře, co ukazuje a co z něj naopak
 #    poznat nelze.
 
 # Vaše řešení:
@@ -676,10 +690,12 @@ AIC(object = mod_spolecny)
 # vec_cook > 4 / nobs(object = mod_aditivni); každé TRUE se počítá jako 1.
 #
 # Očekávaný výsledek:
-# Residua tvoří oblouk: uprostřed rozsahu odhadů jsou spíše kladná,
-# na okrajích spíše záporná. Body v Q–Q grafu se od přímky mírně
-# odchylují. Nad čarou 4/n leží 4 stromy; ty si zaslouží prohlédnout,
-# ne automaticky smazat.
+# Residua tvoří oblouk (nelinearita): uprostřed rozsahu odhadnutých výšek
+# jsou spíše kladná, na okrajích spíše záporná. Histogram nemá tvar
+# jednoho souměrného zvonu: má spíše dva vrcholy (kolem −5 a +3 m),
+# residua sahají přibližně od −11 do +8 m a delší chvost mají záporné
+# hodnoty. Body v Q–Q grafu se od přímky mírně odchylují. Nad čarou 4/n
+# leží 4 stromy; ty si zaslouží prohlédnout, ne automaticky smazat.
 #
 # Interpretace:
 # Jak může mít model nejlepší AIC ze tří kandidátů, a přesto špatně
@@ -702,6 +718,9 @@ AIC(object = mod_spolecny)
 # - jaký biologický předpoklad vybraný model obsahuje,
 # - jaká omezení váš závěr má.
 # Výslovně uveďte, že model vybíráte jen z těchto tří kandidátů.
+#
+# Intervaly spolehlivosti koeficientů ani pásy spolehlivosti kolem přímek
+# zde nepoužíváme: dnes modely porovnáváme, ne vykládáme jejich koeficienty.
 
 # Vaše řešení:
 
@@ -712,8 +731,9 @@ AIC(object = mod_spolecny)
 #
 # Nápověda 2:
 # Porovnejte, o kolik interakce zvýšila R², s tím, co se stalo
-# s adjustovaným R² a AIC. Jako omezení můžete uvést oblouk v residuích,
-# omezený výběr nebo to, že jde o pozorovací data, nikoli o experiment.
+# s adjustovaným R² a AIC. Jako omezení můžete uvést oblouk v residuích
+# (nelinearitu), omezený výběr, předpoklad nezávislých stromů nebo to,
+# že jde o pozorovací data, nikoli o experiment.
 #
 # Očekávaný výsledek:
 # Závěr propojí čísla, biologickou otázku a diagnostiku. Vybraný model
@@ -771,6 +791,16 @@ AIC(object = mod_spolecny)
 # Přinesl rozepsaný vzorec novou biologickou představu, nebo jen jiný
 # zápis té stejné?
 
+# Ukázka pro N02: kopie dat, ve které je referenčním druhem Pseudotsuga
+# menziesii. relevel() změní pořadí úrovní faktoru tak, aby zadaný druh
+# byl první. Kód spusťte beze změn; data_stromy se nezmění.
+data_reference <- data_stromy
+data_reference$druh_stromu <-
+  relevel(
+    x = data_reference$druh_stromu,
+    ref = "Pseudotsuga menziesii"
+  )
+
 #----------------------------------------#
 ### Úloha navíc | L09-N02 -----
 #----------------------------------------#
@@ -778,20 +808,12 @@ AIC(object = mod_spolecny)
 # Zadání:
 # Koeficienty druhů vyjadřují rozdíl oproti referenčnímu druhu. Zatím je
 # referenční druh Pinus monticola, první úroveň faktoru. Zjistěte, co se
-# stane, když referenci změníte.
-# 1. Spusťte následující kód (z každého řádku odstraňte jeden úvodní #).
-#    Vytvoří kopii dat, ve které je referenčním druhem Pseudotsuga
-#    menziesii; relevel() změní pořadí úrovní faktoru.
-# data_reference <- data_stromy
-# data_reference$druh_stromu <-
-#   relevel(
-#     x = data_reference$druh_stromu,
-#     ref = "Pseudotsuga menziesii"
-#   )
-# 2. Na data_reference vytvořte model posunu mezi druhy mod_reference se
+# stane, když referenci změníte. Použijte data_reference z ukázky nad
+# úlohou.
+# 1. Na data_reference vytvořte model posunu mezi druhy mod_reference se
 #    stejným vzorcem jako mod_aditivni.
-# 3. Porovnejte coef() obou modelů.
-# 4. Pomocí all.equal() porovnejte jejich predikce pro data_predikce
+# 2. Porovnejte coef() obou modelů.
+# 3. Pomocí all.equal() porovnejte jejich predikce pro data_predikce
 #    (predict()), R², adjustované R² a AIC.
 #
 # Pozor: v data_reference mají úrovně faktoru jiné pořadí, takže
@@ -808,8 +830,8 @@ AIC(object = mod_spolecny)
 # Koeficienty pomocí all.equal() neporovnávejte: mají jiné názvy i význam.
 #
 # Očekávaný výsledek:
-# Koeficienty se liší, protože popisují rozdíly vůči jinému druhu. Odhady,
-# R², adjustované R² i AIC jsou stejné.
+# Koeficienty se liší, protože popisují rozdíly vůči jinému druhu.
+# Predikce, R², adjustované R² i AIC jsou stejné.
 #
 # Interpretace:
 # Ke kterému druhu se teď vztahuje intercept? Vůči kterému druhu se měří
@@ -848,23 +870,24 @@ AIC(object = mod_spolecny)
 # Při jakém průměru kmene platí rozdíl výšek, který udává koeficient druhu
 # v modelu Různé sklony?
 
+# Ukázka pro N04: tabulka se šesti řádky, tři druhy při průměrech kmene
+# 30 a 60 cm. Kód spusťte beze změn.
+data_dva_prumery <-
+  expand.grid(
+    prumer_kmene_cm = c(30, 60),
+    druh_stromu = levels(x = data_stromy$druh_stromu)
+  )
+
 #----------------------------------------#
 ### Úloha navíc | L09-N04 -----
 #----------------------------------------#
 
 # Zadání:
-# Porovnejte, jak se odhadovaná výška druhů liší u tenčích a tlustších
-# stromů.
-# 1. Spusťte následující kód (z každého řádku odstraňte jeden úvodní #).
-#    Vytvoří tabulku se šesti řádky: tři druhy při průměrech 30 a 60 cm.
-# data_dva_prumery <-
-#   expand.grid(
-#     prumer_kmene_cm = c(30, 60),
-#     druh_stromu = levels(x = data_stromy$druh_stromu)
-#   )
-# 2. Pomocí predict() přidejte do tabulky dva sloupce s predikcemi výšky:
+# Porovnejte, jak se predikovaná výška druhů liší u tenčích a tlustších
+# stromů. Použijte data_dva_prumery z ukázky nad úlohou.
+# 1. Pomocí predict() přidejte do tabulky dva sloupce s predikcemi výšky:
 #    odhad_aditivni_m z mod_aditivni a odhad_interakce_m z mod_interakce.
-# 3. Pro každý model a oba průměry spočítejte rozdíl odhadované výšky
+# 2. Pro každý model a oba průměry spočítejte rozdíl predikované výšky
 #    Pseudotsuga menziesii minus Pinus monticola.
 
 # Vaše řešení:
@@ -1012,34 +1035,35 @@ AIC(object = mod_spolecny)
 ## Odhalování neplatných srovnání -----
 #--------------------------------------------------#
 
+# Ukázka pro N09: dvě kopie dat. V data_chybejici je uměle smazaný druh
+# prvního stromu; v původním CSV žádná hodnota nechybí. data_uplne
+# obsahuje jen řádky, ve kterých nechybí výška, průměr ani druh;
+# complete.cases() označí řádky bez NA ve vybraných sloupcích. Kód
+# spusťte beze změn; data_stromy se nezmění.
+data_chybejici <- data_stromy
+data_chybejici$druh_stromu[1] <- NA
+data_uplne <- data_chybejici[
+  complete.cases(
+    data_chybejici[c("vyska_stromu_m", "prumer_kmene_cm", "druh_stromu")]
+  ),
+]
+
 #----------------------------------------#
 ### Úloha navíc | L09-N09 -----
 #----------------------------------------#
 
 # Zadání:
 # Modely lze porovnávat jen tehdy, když používají stejné stromy. Zjistěte,
-# co se stane, když jedna hodnota chybí.
-# 1. Spusťte následující kód (z každého řádku odstraňte jeden úvodní #).
-#    V kopii dat uměle smaže druh prvního stromu; v původním CSV žádná
-#    hodnota nechybí.
-# data_chybejici <- data_stromy
-# data_chybejici$druh_stromu[1] <- NA
-# 2. Na data_chybejici vytvořte všechny tři výškové modely pod novými
+# co se stane, když jedna hodnota chybí. Použijte data_chybejici
+# a data_uplne z ukázky nad úlohou.
+# 1. Na data_chybejici vytvořte všechny tři výškové modely pod novými
 #    názvy.
-# 3. U každého modelu zjistěte nobs() a které řádky použil. Čísla
+# 2. U každého modelu zjistěte nobs() a které řádky použil. Čísla
 #    použitých řádků vrací rownames(x = model.frame(formula = ...)),
 #    kde za formula dosadíte model.
 #    R vynechá každý řádek, ve kterém chybí hodnota potřebná pro daný
 #    vzorec. Společný model druh nepoužívá, takže řádek nevynechá.
-# 4. Opravte porovnání. Následující kód vytvoří tabulku jen z řádků, ve
-#    kterých nechybí výška, průměr ani druh; complete.cases() označí řádky
-#    bez NA ve vybraných sloupcích. Na této tabulce vytvořte všechny tři
-#    modely znovu.
-# data_uplne <- data_chybejici[
-#   complete.cases(
-#     data_chybejici[c("vyska_stromu_m", "prumer_kmene_cm", "druh_stromu")]
-#   ),
-# ]
+# 3. Opravte porovnání: na data_uplne vytvořte všechny tři modely znovu.
 
 # Vaše řešení:
 
@@ -1050,7 +1074,8 @@ AIC(object = mod_spolecny)
 #
 # Nápověda 2:
 # Čísla řádků opravených modelů porovnejte po dvojicích pomocí
-# identical(x = ..., y = ...). Nestačí porovnat jejich počet.
+# identical(x = ..., y = ...); vrátí TRUE, jen když jsou oba objekty
+# úplně stejné. Nestačí porovnat jejich počet.
 #
 # Očekávaný výsledek:
 # Na data_chybejici použije společný model 63 řádků, oba modely s druhem 62.
@@ -1061,19 +1086,24 @@ AIC(object = mod_spolecny)
 # Co byste museli zjistit o skutečně chybějících datech, než byste je
 # vynechali?
 
+# Ukázka pro N10: dvě tabulky, každá bez jednoho stromu. Záporné číslo
+# řádek vynechá; nrow() vrací číslo posledního řádku. Kód spusťte beze
+# změn.
+data_bez_prvniho <- data_stromy[-1, ]
+data_bez_posledniho <- data_stromy[-nrow(x = data_stromy), ]
+
 #----------------------------------------#
 ### Úloha navíc | L09-N10 -----
 #----------------------------------------#
 
 # Zadání:
-# Stejný počet stromů ještě neznamená stejné stromy.
-# 1. Vytvořte dvě tabulky, každou bez jednoho stromu:
-#    data_bez_prvniho <- data_stromy[-1, ]
-#    data_bez_posledniho <- data_stromy[-nrow(x = data_stromy), ]
-# 2. Na každé vytvořte model posunu mezi druhy, každý pod jiným názvem.
-# 3. Porovnejte nobs() obou modelů a čísla použitých řádků
+# Stejný počet stromů ještě neznamená stejné stromy. Použijte
+# data_bez_prvniho a data_bez_posledniho z ukázky nad úlohou.
+# 1. Na každé tabulce vytvořte model posunu mezi druhy, každý pod jiným
+#    názvem.
+# 2. Porovnejte nobs() obou modelů a čísla použitých řádků
 #    z rownames(x = model.frame(formula = ...)).
-# 4. Rozhodněte, zda lze AIC těchto dvou modelů porovnat. Pořadí podle AIC
+# 3. Rozhodněte, zda lze AIC těchto dvou modelů porovnat. Pořadí podle AIC
 #    nesestavujte.
 
 # Vaše řešení:
@@ -1156,6 +1186,17 @@ AIC(object = mod_spolecny)
 ## Diagnostika a omezení -----
 #--------------------------------------------------#
 
+# Vzor pro N13: points() přidá bod do již nakresleného grafu, cex určuje
+# jeho velikost. Vzor zkopírujte do řešení a odstraňte #, až budete mít
+# graf a objekt index_max.
+# points(
+#   x = data_stromy$prumer_kmene_cm[index_max],
+#   y = data_stromy$vyska_stromu_m[index_max],
+#   pch = 1,
+#   cex = 2,
+#   col = "red"
+# )
+
 #----------------------------------------#
 ### Úloha navíc | L09-N13 -----
 #----------------------------------------#
@@ -1168,15 +1209,7 @@ AIC(object = mod_spolecny)
 #    největšího prvku. Výsledek uložte jako index_max.
 # 2. Vypište celý řádek tohoto stromu z data_stromy.
 # 3. Nakreslete graf výšky (osa y) proti průměru kmene (osa x) a strom
-#    v něm zvýrazněte. Použijte vzor níže; points() přidá bod do již
-#    nakresleného grafu a cex určuje jeho velikost.
-# points(
-#   x = data_stromy$prumer_kmene_cm[index_max],
-#   y = data_stromy$vyska_stromu_m[index_max],
-#   pch = 1,
-#   cex = 2,
-#   col = "red"
-# )
+#    v něm zvýrazněte podle vzoru nad úlohou.
 # 4. Stejný strom zvýrazněte i v grafu residuí proti odhadnutým hodnotám.
 
 # Vaše řešení:
@@ -1234,6 +1267,15 @@ AIC(object = mod_spolecny)
 # Co byste uvedli v závěru, kdyby se po vynechání stromu pořadí modelů
 # změnilo?
 
+# Vzor pro N15: aggregate() spočítá funkci FUN (zde průměr) pro veličinu
+# vlevo od ~ zvlášť v každé skupině vpravo od ~. Vzor zkopírujte do řešení
+# a odstraňte #, až budete mít tabulku data_residua.
+# aggregate(
+#   x = residuum_m ~ druh_stromu,
+#   data = data_residua,
+#   FUN = mean
+# )
+
 #----------------------------------------#
 ### Úloha navíc | L09-N15 -----
 #----------------------------------------#
@@ -1241,14 +1283,7 @@ AIC(object = mod_spolecny)
 # Zadání:
 # 1. Vytvořte data_residua jako kopii data_stromy a přidejte do ní sloupec
 #    residuum_m s residui z mod_aditivni.
-# 2. Spočítejte průměrné residuum každého druhu. Použijte vzor níže;
-#    aggregate() spočítá funkci FUN (zde průměr) pro veličinu vlevo od ~
-#    zvlášť v každé skupině vpravo od ~.
-# aggregate(
-#   x = residuum_m ~ druh_stromu,
-#   data = data_residua,
-#   FUN = mean
-# )
+# 2. Spočítejte průměrné residuum každého druhu podle vzoru nad úlohou.
 # 3. Pro každý druh nakreslete samostatný graf residuí (osa y) proti
 #    průměru kmene (osa x). Řádky jednoho druhu vyberte podmínkou jako
 #    v kostře grafu před U03.
@@ -1281,13 +1316,15 @@ AIC(object = mod_spolecny)
 # Prozkoumejte, jak spolehlivé jsou predikce mimo rozsah naměřených dat.
 # 1. Podle vzoru před U03 vytvořte pomocí expand.grid() tabulku všech tří
 #    druhů při průměrech 30 a 100 cm.
-# 2. Z mod_aditivni získejte odhady střední výšky s 95% intervaly
+# 2. Z mod_aditivni získejte predikce střední výšky s 95% intervaly
 #    spolehlivosti:
 #    predict(object = ..., newdata = ..., interval = "confidence",
 #            level = 0.95)
 #    Výstup má tři sloupce: fit (predikce), lwr a upr (dolní a horní hranice).
 # 3. Pomocí range(x = ...) zjistěte nejmenší a největší naměřený průměr
-#    kmene u každého druhu.
+#    kmene u každého druhu. Průměry jednoho druhu vyberete podmínkou
+#    v hranatých závorkách, například
+#    data_stromy$prumer_kmene_cm[data_stromy$druh_stromu == "Pinus monticola"].
 
 # Vaše řešení:
 

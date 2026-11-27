@@ -50,3 +50,24 @@ Unchanged core budget of about 70 minutes of direct work; the U03 selector chang
 ## Validation required
 
 Parse and UTF-8 checks; clean `--vanilla` source run from a temporary student-style folder with only `cviceni.R` and `data/allometrie_stromu.csv`; untracked reference harness solving all 28 tasks with every stated expected value checked; visual inspection of the recoloured plots; longest-line check (≤ 80 characters); prohibited-pattern and first-use audits; independent read-only review with `.ai/agents/exercise-reviewer.md` (capable general-purpose model, balanced effort); human approval.
+
+## Pre-teaching review 2026-11-23
+
+Source: [2026-11-23-pre-teaching-review.md](2026-11-23-pre-teaching-review.md) (findings E1–E9, decisions D1–D3 of Ondřej Mottl).
+
+Changes:
+
+- U07: residual histogram added to the scaffold („stejně jako v minulé lekci“), as `Zadání` step 2, and to the expected result (two humps near −5 and +3 m, range about −11 to +8 m, longer negative tail); the arch is named „nelinearita“; Cook's distance introduced as known from earlier lessons.
+- U08: one student note that coefficient intervals and confidence bands are not used because the lesson compares models rather than interpreting coefficients; the hint lists nonlinearity and the independence assumption among limitations.
+- Data notes: each tree is one row; the data documentation does not say how the trees were selected, so they are treated as independent observations, judged from data collection rather than from a graph.
+- Terminology: „predikce“ for predictions on new grids in prose (U03, N02, N04, N16; object names `odhad_*_m` kept so later tasks still work); „referenční skupina“ in the formula refresher; „predikovat“ in the L08 bridge.
+- Task anatomy: supplied code of N02, N04, N09 and N10 moved into runnable worked examples before the task headings; the commented templates of N13 and N15 moved before their headings; `Zadání` steps renumbered.
+- N09 hint explains `identical()`; N16 `Zadání` shows the selector for one species.
+
+Standing-practice dispositions (exercise): `plot_residual_histogram` applied (U07); `check_independence_from_design` applied (data notes, U08 hint); `report_standard_error` and `report_confidence_interval` omitted with the reason stated to students in U08 (N16 still shows prediction intervals); `plot_distribution_before_summary` omitted with reason: U01 draws the scatter plot of both variables before any model or summary statistic.
+
+Timing: unchanged by decision D3 (2026-11-23); the review estimated 90–105 minutes of direct work for an absent beginner, and the histogram adds about two minutes.
+
+Validation: clean `--vanilla` source run from a student-style folder (`cviceni.R` plus `data/allometrie_stromu.csv`) passes; the prepared objects exist and `data_stromy` is unchanged; the reference harness re-solved all tasks, and the changed tasks reproduce: N02 predictions and AIC equal with Pseudotsuga menziesii as reference, N04 differences −4,17 / −4,17 and −3,73 / −5,96 m, N09 63/62/62 rows and 62 after the correction, N10 62 and 62 rows that are not identical, N16 species maxima 73,66, 70,61 and 69,85 cm. The histogram was inspected as an image.
+
+Independent re-check (same `exercise-reviewer.md` subagent, Sonnet at medium effort, 2026-11-23): all findings resolved or handled by decision, no new findings; all 28 tasks keep the field order; clean `--vanilla` run and fresh harness reproduce the changed tasks; ready for human review. Not verified: GUI trial, classroom timing.

@@ -145,7 +145,7 @@ include_optional_figure(data_source = "stromy_titulni_ilustrace.png")
 :::
 
 ::: {.notes}
-Titulní ilustrace: liška a veverka měří stromy a sova posuzuje tři uspořádání tyček, tedy tři kandidátní modely téhož vztahu. Žádná destička není označená jako vítěz; to je otázka celé přednášky.
+Titulní ilustrace: liška a veverka měří stromy a sova posuzuje tři uspořádání tyček, tedy kandidátní modely téhož vztahu. Žádná destička není označená jako vítěz; to je otázka celé přednášky.
 :::
 
 ## Co vlastně na stromě měříme?
@@ -173,18 +173,20 @@ include_optional_figure(data_source = "stromy_mereni.png")
 - **druh stromu** — tři severoamerické jehličnany;
 - **průměr kmene** ve výšce 1,3 m (cm);
 - **výšku stromu** (m).
+
+Průměr kmene změříme pásmem za pár sekund, výšku jen tehdy, když vidíme vrchol.
 :::
 :::
 :::
 
 ::: {.fragment}
-[Mají stejně silné stromy různých druhů stejnou výšku?]{.text-size-heading .text-bold}
+[Stačí k predikci výšky průměr kmene, nebo potřebujeme znát i druh?]{.text-size-heading .text-bold}
 :::
 
 ::::
 
 ::: {.notes}
-Krátce: co by na stromě měřili studenti? Liška omotává pásmo kolem kmene ve výšce prsou a veverka zaměřuje vrchol stromu. Otázku o druzích nechte otevřenou; ilustrace ukazuje jen měření, nikoli výsledek porovnání druhů.
+Krátce: co by na stromě měřili studenti? Liška omotává pásmo kolem kmene ve výšce prsou (rychlé a snadné), veverka zaměřuje vrchol stromu (v hustém porostu často nejde). Proto chceme výšku predikovat z průměru kmene. Otázku, zda potřebujeme i druh, nechte otevřenou; vrátí se na snímku „Výběr modelu je i výběr prediktorů“.
 :::
 
 {{< include ../pollslive/generated/active.qmd >}}
@@ -197,8 +199,8 @@ Po absolvování této přednášky budete schopni:
 - vypočítat [R²]{.text-hgl-indigo_velvet} z celkového součtu čtverců a součtu čtverců residuí a vysvětlit, co popisuje;
 - vysvětlit, proč [nejvyšší R²]{.text-hgl-orange} automaticky neznamená nejlepší model;
 - rozlišit, jak R², [adjustované R²]{.text-hgl-indigo_velvet} a [AIC]{.text-hgl-indigo_velvet} zacházejí se shodou a složitostí, a používat AIC jen k relativnímu porovnání;
-- sestavit malou sadu biologicky zdůvodněných kandidátních modelů se stejnou odezvou a stejnými pozorováními;
-- [obhájit volbu modelu]{.text-hgl-orange} pomocí biologické otázky, složitosti, diagnostiky a interpretovatelnosti a pojmenovat její omezení.
+- sestavit malou sadu biologicky zdůvodněných kandidátních modelů, včetně modelů s určitým prediktorem a bez něj, se stejnou odezvou a stejnými pozorováními;
+- [obhájit volbu modelu]{.text-hgl-indigo_velvet} pomocí biologické otázky, složitosti, diagnostiky a interpretovatelnosti a pojmenovat její omezení.
 :::
 
 # Jedna přímka pro všechny stromy?
@@ -255,10 +257,83 @@ cat(
 Jiné stromy než minule: tři druhy jehličnanů a [výška je tentokrát odezva]{.text-hgl-graphite}.
 
 ::: {.notes}
-V minulé lekci výška stromu pomáhala odhadnout objem dřeva střemchy; byla tedy prediktorem. Tady jde o jiné stromy a výšku chceme popsat.
+V minulé lekci výška stromu pomáhala predikovat objem dřeva střemchy; byla tedy prediktorem. Tady jde o jiné stromy a výšku chceme popsat.
 :::
 
-[Data: J. Marshall, University of Idaho · balíček `lgrdata` 0.1.1 (`allometry`) · CC0]{.footer}
+[Data: J. Marshall, University of Idaho; balíček `lgrdata` 0.1.1 (`allometry`); licence CC0]{.footer}
+
+## Můžeme rozdíl mezi druhy oddělit od průměru kmene?
+
+```{r}
+#| label: spocitat-prekryv-prumeru
+#| include: false
+# Diameter range shared by all three species
+vec_min_druhu <- tapply(data_stromy$prumer_kmene_cm, data_stromy$druh_stromu, min)
+vec_max_druhu <- tapply(data_stromy$prumer_kmene_cm, data_stromy$druh_stromu, max)
+prekryv_od <- max(vec_min_druhu)
+prekryv_do <- min(vec_max_druhu)
+
+# The slide says: the ranges overlap widely, no row is repeated and the
+#   measurements are plausible (positive)
+stopifnot(
+  prekryv_do - prekryv_od > 50,
+  anyDuplicated(data_stromy) == 0,
+  all(data_stromy$prumer_kmene_cm > 0),
+  all(data_stromy$vyska_stromu_m > 0)
+)
+```
+
+::: columns
+::: {.column width="55%"}
+```{r}
+#| label: zobrazit-prekryv-prumeru
+#| echo: false
+#| fig-width: 7
+#| fig-height: 4.2
+#| fig-alt: "Průměr kmene stromů tří druhů jehličnanů, každý druh v jednom řádku. Stromy všech tří druhů pokrývají podobný rozsah od tenkých po tlusté kmeny."
+ggplot2::ggplot(
+  data = data_stromy,
+  mapping = ggplot2::aes(
+    x = prumer_kmene_cm,
+    y = factor(x = druh_stromu, levels = rev(levels(druh_stromu))),
+    colour = druh_stromu,
+    shape = druh_stromu
+  )
+) +
+  ggplot2::geom_point(
+    position = ggplot2::position_jitter(width = 0, height = 0.12, seed = 20261130),
+    size = 3,
+    alpha = 0.85
+  ) +
+  ggplot2::scale_colour_manual(values = vec_barvy_druhu, guide = "none") +
+  ggplot2::scale_shape_manual(values = vec_symboly_druhu, guide = "none") +
+  ggplot2::labs(x = "Průměr kmene (cm)", y = NULL) +
+  theme_l09 +
+  ggplot2::theme(axis.text.y = ggplot2::element_text(face = "italic"))
+```
+:::
+::: {.column width="43%" .text-size-smaller}
+::: {.panel-question}
+**Ve dvojici:** Co by se stalo, kdyby měl každý druh jen tenké, nebo jen tlusté kmeny?
+:::
+
+::: {.fragment}
+Rozsahy se [překrývají]{.text-hgl-indigo_velvet}: společný rozsah průměru všech tří druhů je od `r format_value_cz(prekryv_od, digits = 0)` do `r format_value_cz(prekryv_do, digits = 0)` cm. Druhy proto porovnáme [při stejném průměru kmene]{.text-hgl-indigo_velvet}.
+:::
+
+::: {.fragment}
+Bez překryvu bychom rozdíl druhů neoddělili od vlivu průměru — jako u korelovaných prediktorů.
+:::
+:::
+:::
+
+::: {.fragment .box-data}
+Každý strom je v tabulce jednou. Jak byly stromy vybrány, dokumentace neuvádí, a tak je bereme jako [nezávislá pozorování]{.text-hgl-indigo_velvet}. Nezávislost posuzujeme podle sběru dat, ne podle grafu.
+:::
+
+::: {.notes}
+Možná odpověď ve dvojici: kdyby měl každý druh jen tenké, nebo jen tlusté kmeny, rozdíl ve výšce mezi druhy by mohl způsobit druh i průměr kmene a model by je neoddělil. Hodnoty jsou věrohodné: žádné záporné hodnoty ani zjevná chyba jednotek. Tabulka má i plochu listů a hmotnost větví; dnes je nepotřebujeme. Kdyby část stromů rostla v jednom porostu a byla si proto podobnější, model by tuto podobnost nezachytil.
+:::
 
 ## Jak se výška mění s průměrem kmene?
 
@@ -281,7 +356,7 @@ graf_stromy <-
   ggplot2::scale_colour_manual(values = vec_barvy_druhu) +
   ggplot2::scale_shape_manual(values = vec_symboly_druhu) +
   ggplot2::labs(
-    x = "Průměr kmene ve výšce 1,3 m (cm)",
+    x = "Průměr kmene (cm)",
     y = "Výška stromu (m)",
     colour = NULL,
     shape = NULL
@@ -321,14 +396,58 @@ coef(object = mod_spolecny)
 #| label: zobrazit-spolecnou-primku
 #| echo: false
 #| fig-width: 7
-#| fig-height: 5.4
-#| fig-alt: "Body stromů tří druhů a jedna společná fialová odhadnutá přímka."
+#| fig-height: 4.8
+#| fig-alt: "Body stromů tří druhů, jedna společná fialová odhadnutá přímka a její pás spolehlivosti ohraničený přerušovanými čarami; většina stromů leží mimo pás."
+# 95% confidence band of the common line on a diameter grid
+data_pas_spolecny <-
+  data.frame(
+    prumer_kmene_cm = seq(
+      from = min(data_stromy$prumer_kmene_cm),
+      to = max(data_stromy$prumer_kmene_cm),
+      length.out = 100
+    )
+  )
+data_pas_spolecny <-
+  cbind(
+    data_pas_spolecny,
+    predict(
+      object = mod_spolecny,
+      newdata = data_pas_spolecny,
+      interval = "confidence"
+    )
+  )
+
+# Trees outside the band (the text says: most of them)
+mat_pas_stromy <- predict(object = mod_spolecny, interval = "confidence")
+pocet_mimo_pas <-
+  sum(
+    data_stromy$vyska_stromu_m < mat_pas_stromy[, "lwr"] |
+      data_stromy$vyska_stromu_m > mat_pas_stromy[, "upr"]
+  )
+stopifnot(pocet_mimo_pas > nrow(data_stromy) / 2)
+
 graf_stromy +
   ggplot2::geom_abline(
     intercept = coef(mod_spolecny)[[1]],
     slope = coef(mod_spolecny)[[2]],
     colour = biostat_cols[["indigo_velvet"]],
     linewidth = 1.4
+  ) +
+  ggplot2::geom_line(
+    data = data_pas_spolecny,
+    mapping = ggplot2::aes(x = prumer_kmene_cm, y = lwr),
+    inherit.aes = FALSE,
+    colour = biostat_cols[["indigo_velvet"]],
+    linetype = "dashed",
+    linewidth = 0.9
+  ) +
+  ggplot2::geom_line(
+    data = data_pas_spolecny,
+    mapping = ggplot2::aes(x = prumer_kmene_cm, y = upr),
+    inherit.aes = FALSE,
+    colour = biostat_cols[["indigo_velvet"]],
+    linetype = "dashed",
+    linewidth = 0.9
   ) +
   ggplot2::guides(
     colour = ggplot2::guide_legend(nrow = 2),
@@ -339,7 +458,11 @@ graf_stromy +
 :::
 
 ::: {.fragment}
-Sklon: o [`r format_value_cz(coef(mod_spolecny)[[2]], digits = 2)` m vyšší]{.text-hgl-indigo_velvet} odhadovaná výška na každý centimetr průměru — [stejně pro všechny druhy]{.text-hgl-orange}.
+Sklon: o [`r format_value_cz(coef(mod_spolecny)[[2]], digits = 2)` m vyšší]{.text-hgl-indigo_velvet} odhadnutá výška na každý centimetr průměru — [stejně pro všechny druhy]{.text-hgl-orange}.
+:::
+
+::: {.fragment .text-size-smaller}
+Přerušovaně: 95% pás spolehlivosti střední výšky; [`r pocet_mimo_pas` z `r nrow(data_stromy)`]{.text-hgl-graphite} stromů leží mimo pás.
 :::
 
 ## Co už umíme přečíst ze `summary()`?
@@ -351,10 +474,10 @@ Sklon: o [`r format_value_cz(coef(mod_spolecny)[[2]], digits = 2)` m vyšší]{.
 summary(object = mod_spolecny)
 ```
 
-[[Známe:]{.fragment} [[volání modelu · residua · koeficienty s nejistotou]{.text-hgl-indigo_velvet}]{.fragment}]{.text-size-smaller}
+[[Známe:]{.fragment} [[volání, residua, koeficienty, residuální SD, F-test]{.text-hgl-indigo_velvet}.]{.fragment} [**Nové:** dva řádky R².]{.fragment}]{.text-size-smaller}
 
 ::: {.notes}
-V L08 jsme tyto dva řádky záměrně odložili. Hodnoty zatím nečteme — vrátíme se k nim, až je umíme spočítat.
+F-test celého modelu proti nulovému modelu studenti znají z lekce o více prediktorech. V L08 jsme dva řádky R² záměrně odložili. Hodnoty zatím nečteme — vrátíme se k nim, až je umíme spočítat.
 :::
 
 ## Zůstává v residuích rozdíl mezi druhy?
@@ -481,7 +604,7 @@ graf_stromy +
 ::: {.panel-question}
 **Ve dvojici:** Načrtněte dvě jiné možnosti než jednu společnou přímku.
 
-Co by každá z nich tvrdila o stromech?
+Co by každá z nich tvrdila o stromech? A potřebujeme průměr kmene vůbec?
 :::
 
 ::: {.fragment}
@@ -490,103 +613,214 @@ Pomůcka: modely z minulé lekce — [`+`]{.text-hgl-indigo_velvet} a [`*`]{.tex
 :::
 :::
 
-## Tři modely vyjadřují tři biologické představy
+## Pět modelů vyjadřuje pět biologických představ {.nostretch}
 
 ```{r}
-#| label: zobrazit-glyfy-kandidatu
-#| echo: false
-#| fig-height: 2.2
-#| fig-alt: "Tři schémata: jedna přímka, tři rovnoběžné přímky a tři přímky s různými sklony."
+#| label: pripravit-glyfy-kandidatu
+#| include: false
 vec_nazvy_modelu <- c(
+  "Jediný průměr",
   "Společná přímka",
+  "Průměry druhů",
   "Posun mezi druhy",
   "Různé sklony"
 )
 
+# Models without the species draw one line for all trees
+vec_modely_bez_druhu <- c("Jediný průměr", "Společná přímka")
+
+# The three models with the diameter (nested chain of the R² slides)
+vec_modely_s_prumerem <-
+  c("Společná přímka", "Posun mezi druhy", "Různé sklony")
+
 data_glyfy <- data.frame(
   model = factor(
-    rep(vec_nazvy_modelu, times = c(1, 3, 3)),
+    rep(vec_nazvy_modelu, times = c(1, 1, 3, 3, 3)),
     levels = vec_nazvy_modelu
   ),
-  skupina = c("a", "a", "b", "c", "a", "b", "c"),
-  intercept = c(1, 2, 1, 0, 0.6, 0.3, 0),
-  sklon = c(1, 1, 1, 1, 1.5, 1, 0.55)
+  skupina = c("a", "a", "a", "b", "c", "a", "b", "c", "a", "b", "c"),
+  intercept = c(2.5, 1, 3.5, 2.5, 1.5, 2, 1, 0, 0.6, 0.3, 0),
+  sklon = c(0, 1, 0, 0, 0, 1, 1, 1, 1.5, 1, 0.55)
 )
 
-ggplot2::ggplot(data = data_glyfy) +
-  ggplot2::geom_abline(
-    mapping = ggplot2::aes(intercept = intercept, slope = sklon, group = skupina),
-    colour = biostat_cols[["indigo_velvet"]],
-    linewidth = 1.6
-  ) +
-  ggplot2::facet_wrap(facets = ggplot2::vars(model), nrow = 1) +
-  ggplot2::coord_cartesian(xlim = c(0, 3), ylim = c(0, 5)) +
-  ggplot2::theme_void(base_size = 20) +
-  ggplot2::theme(
-    strip.text = ggplot2::element_text(face = "bold", margin = ggplot2::margin(b = 6)),
-    panel.border = ggplot2::element_rect(colour = biostat_cols[["light_gray"]], fill = NA)
-  )
+# One small schema per model, so that the models can appear one by one
+nakreslit_glyf <- function(nazev_modelu) {
+  data_glyf <- data_glyfy[data_glyfy$model == nazev_modelu, ]
+
+  graf_glyf <-
+    ggplot2::ggplot(data = data_glyf) +
+    ggplot2::geom_abline(
+      mapping = ggplot2::aes(
+        intercept = intercept,
+        slope = sklon,
+        group = skupina
+      ),
+      colour = biostat_cols[["indigo_velvet"]],
+      linewidth = 1.6
+    ) +
+    ggplot2::facet_wrap(facets = ggplot2::vars(model)) +
+    ggplot2::coord_cartesian(xlim = c(0, 3), ylim = c(0, 5)) +
+    ggplot2::theme_void(base_size = 22) +
+    ggplot2::theme(
+      strip.text = ggplot2::element_text(
+        face = "bold",
+        margin = ggplot2::margin(b = 6)
+      ),
+      panel.border = ggplot2::element_rect(
+        colour = biostat_cols[["light_gray"]],
+        fill = NA
+      )
+    )
+
+  return(graf_glyf)
+}
 ```
 
-::: columns
-::: {.column width="32%"}
-`vyska ~ prumer`
+::: {.columns .text-size-smaller}
+::: {.column width="19%" .fragment}
+```{r}
+#| label: zobrazit-glyf-jediny-prumer
+#| echo: false
+#| fig-width: 2.4
+#| fig-height: 1.6
+#| out-width: "100%"
+#| fig-alt: "Schéma modelu jediný průměr: jedna vodorovná čára."
+nakreslit_glyf("Jediný průměr")
+```
 
-Všechny druhy sdílejí [stejný intercept i sklon]{.text-hgl-indigo_velvet}.
-:::
-::: {.column width="32%"}
-`vyska ~ prumer + druh`
+`~ 1`
 
-Při stejném průměru se druhy mohou lišit [výškou]{.text-hgl-indigo_velvet}, sklon sdílejí.
+[stejná výška]{.text-hgl-indigo_velvet} všech stromů
 :::
-::: {.column width="32%"}
-`vyska ~ prumer * druh`
+::: {.column width="19%" .fragment}
+```{r}
+#| label: zobrazit-glyf-spolecna-primka
+#| echo: false
+#| fig-width: 2.4
+#| fig-height: 1.6
+#| out-width: "100%"
+#| fig-alt: "Schéma modelu společná přímka: jedna rostoucí přímka."
+nakreslit_glyf("Společná přímka")
+```
 
-Vztah průměru a výšky se může [mezi druhy lišit]{.text-hgl-indigo_velvet}.
+`~ prumer`
+
+[jedna přímka]{.text-hgl-indigo_velvet} pro všechny druhy
 :::
+::: {.column width="19%" .fragment}
+```{r}
+#| label: zobrazit-glyf-prumery-druhu
+#| echo: false
+#| fig-width: 2.4
+#| fig-height: 1.6
+#| out-width: "100%"
+#| fig-alt: "Schéma modelu průměry druhů: tři vodorovné čáry."
+nakreslit_glyf("Průměry druhů")
+```
+
+`~ druh`
+
+druhy se liší, [průměr kmene nepomáhá]{.text-hgl-indigo_velvet}
+:::
+::: {.column width="19%" .fragment}
+```{r}
+#| label: zobrazit-glyf-posun-mezi-druhy
+#| echo: false
+#| fig-width: 2.4
+#| fig-height: 1.6
+#| out-width: "100%"
+#| fig-alt: "Schéma modelu posun mezi druhy: tři rovnoběžné rostoucí přímky."
+nakreslit_glyf("Posun mezi druhy")
+```
+
+`~ prumer + druh`
+
+[posun]{.text-hgl-indigo_velvet} mezi druhy, společný sklon
+:::
+::: {.column width="19%" .fragment}
+```{r}
+#| label: zobrazit-glyf-ruzne-sklony
+#| echo: false
+#| fig-width: 2.4
+#| fig-height: 1.6
+#| out-width: "100%"
+#| fig-alt: "Schéma modelu různé sklony: tři rostoucí přímky s různými sklony."
+nakreslit_glyf("Různé sklony")
+```
+
+`~ prumer * druh`
+
+[různé sklony]{.text-hgl-indigo_velvet} druhů
+:::
+:::
+
+::: {.fragment .text-size-smaller}
+Odezva je vždy `vyska`; `~ 1` je model bez prediktoru (nulový model). Z minulé lekce: posun mezi druhy = model bez interakce (aditivní), různé sklony = model s interakcí.
 :::
 
 ::: {.fragment .takeaway-strip}
-Tuto sadu kandidátů určíme [předem]{.text-hgl-orange} — z biologické otázky, ne z výsledků.
+Tuto sadu **kandidátních modelů** určíme [předem]{.text-hgl-indigo_velvet} — z biologické otázky, ne z výsledků.
 :::
 
-## Všechny tři modely odhadneme ze stejných `r nrow(data_stromy)` stromů
+## Všech pět modelů odhadneme ze stejných `r nrow(data_stromy)` stromů
 
 :::: {.layout-stack .layout-center-y}
 
+::: columns
+::: {.column width="49%"}
 ```{r}
-#| label: odhadnout-kandidatni-modely
+#| label: odhadnout-kandidatni-modely-bez-druhu
 #| echo: true
-# Všechny tři kandidáty zapíšeme vedle sebe
+mod_nulovy <-
+  lm(
+    formula = vyska_stromu_m ~ 1,
+    data = data_stromy
+  )
+
 mod_spolecny <-
   lm(
     formula = vyska_stromu_m ~ prumer_kmene_cm,
     data = data_stromy
   )
 
+mod_druh <-
+  lm(
+    formula = vyska_stromu_m ~ druh_stromu,
+    data = data_stromy
+  )
+```
+:::
+::: {.column width="49%"}
+```{r}
+#| label: odhadnout-kandidatni-modely-s-druhem
+#| echo: true
 mod_aditivni <-
   lm(
-    formula = vyska_stromu_m ~ prumer_kmene_cm + druh_stromu,
+    formula = vyska_stromu_m ~
+      prumer_kmene_cm + druh_stromu,
     data = data_stromy
   )
 
 mod_interakce <-
   lm(
-    formula = vyska_stromu_m ~ prumer_kmene_cm * druh_stromu,
+    formula = vyska_stromu_m ~
+      prumer_kmene_cm * druh_stromu,
     data = data_stromy
   )
 ```
+:::
+:::
 
 ::: {.fragment}
 ::: {.panel-data}
-Stejná odezva [`vyska_stromu_m`]{.text-hgl-graphite} · stejných [`r nobs(mod_spolecny)`]{.text-hgl-graphite} stromů v každém modelu
+Stejná odezva [`vyska_stromu_m`]{.text-hgl-graphite} a stejných [`r nobs(mod_spolecny)`]{.text-hgl-graphite} stromů v každém modelu
 :::
 :::
 
 ::::
 
 ::: {.notes}
-Tato podmínka bude důležitá později u AIC; teď ji jen pojmenujeme.
+Tato podmínka bude důležitá později u AIC; teď ji jen pojmenujeme. Společnou přímku odhadujeme znovu, aby byla celá sada modelů na jednom místě.
 :::
 
 ## Který model prochází nejblíže pozorovaným stromům?
@@ -603,7 +837,11 @@ data_mrizka <- expand.grid(
   druh_stromu = levels(data_stromy$druh_stromu)
 )
 
-list_kandidati <- list(mod_spolecny, mod_aditivni, mod_interakce)
+list_kandidati <-
+  rlang::set_names(
+    list(mod_nulovy, mod_spolecny, mod_druh, mod_aditivni, mod_interakce),
+    vec_nazvy_modelu
+  )
 
 data_predikce <-
   purrr::map2(
@@ -619,10 +857,10 @@ data_predikce <-
 
 data_predikce$model <- factor(data_predikce$model, levels = vec_nazvy_modelu)
 
-# The common model has one line: draw it once, in model purple
+# Models without the species have one line: draw it once, in model purple
 data_predikce_spolecny <-
   data_predikce[
-    data_predikce$model == vec_nazvy_modelu[1] &
+    data_predikce$model %in% vec_modely_bez_druhu &
       data_predikce$druh_stromu == levels(data_stromy$druh_stromu)[1],
   ]
 
@@ -651,17 +889,17 @@ graf_kandidati <-
     alpha = 0.8
   ) +
   ggplot2::geom_line(
-    data = data_predikce[data_predikce$model != vec_nazvy_modelu[1], ],
+    data = data_predikce[!data_predikce$model %in% vec_modely_bez_druhu, ],
     mapping = ggplot2::aes(y = odhad, colour = druh_stromu, group = druh_stromu),
     linewidth = 1.2
   ) +
   ggplot2::geom_line(
     data = data_predikce_spolecny,
-    mapping = ggplot2::aes(y = odhad),
+    mapping = ggplot2::aes(y = odhad, group = model),
     colour = biostat_cols[["indigo_velvet"]],
     linewidth = 1.3
   ) +
-  ggplot2::facet_wrap(facets = ggplot2::vars(model), nrow = 1) +
+  ggplot2::facet_wrap(facets = ggplot2::vars(model), nrow = 2) +
   ggplot2::scale_colour_manual(values = vec_barvy_druhu) +
   ggplot2::scale_shape_manual(values = vec_symboly_druhu) +
   ggplot2::labs(
@@ -673,43 +911,59 @@ graf_kandidati <-
   theme_l09 +
   ggplot2::theme(
     legend.text = ggplot2::element_text(face = "italic"),
-    strip.text = ggplot2::element_text(face = "bold")
+    strip.text = ggplot2::element_text(face = "bold"),
+    # The 3 + 2 grid leaves the sixth cell empty: put the legend there
+    legend.position = "inside",
+    legend.position.inside = c(0.84, 0.25),
+    legend.direction = "vertical"
   )
 ```
 
 ```{r}
 #| label: zobrazit-kandidati
 #| echo: false
-#| fig-height: 4.6
-#| fig-alt: "Tři panely se stejnými stromy: jedna společná přímka, tři rovnoběžné přímky a tři přímky s různými sklony."
+#| fig-height: 5.4
+#| fig-alt: "Pět panelů se stejnými stromy: jediný průměr jako vodorovná čára, společná přímka, průměry druhů jako tři vodorovné čáry, tři rovnoběžné přímky a tři přímky s různými sklony."
 graf_kandidati
 ```
 
-::: columns
-::: {.column width="32%"}
+::: {.columns .text-size-smaller}
+::: {.column width="19%"}
 ::: {.card-compact}
-**A** · Společná přímka
+**A)** Jediný průměr
 :::
 :::
-::: {.column width="32%"}
+::: {.column width="19%"}
 ::: {.card-compact}
-**B** · Posun mezi druhy
+**B)** Společná přímka
 :::
 :::
-::: {.column width="32%"}
+::: {.column width="19%"}
 ::: {.card-compact}
-**C** · Různé sklony
+**C)** Průměry druhů
+:::
+:::
+::: {.column width="19%"}
+::: {.card-compact}
+**D)** Posun mezi druhy
+:::
+:::
+::: {.column width="19%"}
+::: {.card-compact}
+**E)** Různé sklony
 :::
 :::
 :::
 
-## Nejblíže procházejí přímky s různými sklony
+## Nejblíže procházejí přímky s různými sklony {.nostretch}
 
 ```{r}
 #| label: zobrazit-kandidati-s-residui
 #| echo: false
-#| fig-height: 4.6
-#| fig-alt: "Stejné tři panely se svislými oranžovými úsečkami residuí a součtem čtverců residuí v záhlaví; nejmenší je u modelu Různé sklony."
+#| fig-width: 11
+#| fig-height: 4.3
+#| out-width: "100%"
+#| fig-alt: "Stejných pět panelů se svislými oranžovými úsečkami residuí a součtem čtverců residuí v záhlaví; nejmenší je u modelu Různé sklony, největší u modelů bez průměru kmene."
 vec_popisky_rss <- stats::setNames(
   object = paste0(
     vec_nazvy_modelu,
@@ -723,7 +977,7 @@ vec_popisky_rss <- stats::setNames(
 graf_kandidati +
   ggplot2::facet_wrap(
     facets = ggplot2::vars(model),
-    nrow = 1,
+    nrow = 2,
     labeller = ggplot2::as_labeller(vec_popisky_rss)
   ) +
   ggplot2::geom_segment(
@@ -739,11 +993,13 @@ graf_kandidati +
 ```
 
 ::: {.fragment .text-center}
-[Je proto nejlepší?]{.text-size-heading .text-bold .text-hgl-orange}
+Modely bez průměru kmene zůstávají daleko. [Jsou různé sklony nejlepší?]{.text-bold .text-hgl-orange}
 :::
 
+[Přímky kreslíme bez pásů spolehlivosti a koeficienty nevykládáme s intervaly: dnes modely porovnáváme, ne vykládáme jejich koeficienty.]{.text-size-smaller}
+
 ::: {.notes}
-Oranžové úsečky jsou residua v každém panelu; RSS v záhlaví je známý součet jejich čtverců. Rozdíly jsou malé — a právě proto potřebujeme víc než nejmenší RSS.
+Oranžové úsečky jsou residua v každém panelu; RSS v záhlaví je známý součet jejich čtverců. Modely bez průměru kmene mají RSS několikrát větší. Mezi třemi modely s průměrem kmene jsou rozdíly malé — a právě proto potřebujeme víc než nejmenší RSS.
 :::
 
 ## Podle čeho poznáme lepší model?
@@ -808,7 +1064,7 @@ Kratší residua → menší čtverce → [menší RSS]{.text-hgl-orange} = těs
 
 ::::
 
-## Je přímka lepší než predikce průměrem?
+## Je přímka lepší než jediný průměr?
 
 ```{r}
 #| label: pripravit-sest-stromu
@@ -824,6 +1080,12 @@ data_sest <-
 data_sest$strom <- LETTERS[seq_len(nrow(data_sest))]
 
 prumerna_vyska_sest <- mean(data_sest$vyska_stromu_m)
+
+# Null model of the six trees: its only coefficient is the mean height
+mod_nulovy_sest <- lm(formula = vyska_stromu_m ~ 1, data = data_sest)
+stopifnot(
+  isTRUE(all.equal(unname(coef(mod_nulovy_sest)), prumerna_vyska_sest))
+)
 
 graf_sest_zaklad <-
   ggplot2::ggplot(
@@ -881,7 +1143,7 @@ graf_sest_zaklad
 
 Šest skutečných stromů z tabulky.
 
-Predikce bez prediktoru: každému stromu [průměrnou výšku]{.text-hgl-graphite}.
+Nulový model `vyska ~ 1`: jediný koeficient = [průměr `r format_value_cz(prumerna_vyska_sest, digits = 1)` m]{.text-hgl-graphite}, vodorovná přímka se sklonem 0.
 
 <br>
 
@@ -899,6 +1161,9 @@ Prošla by přímka podle průměru kmene body blíže než průměr?
 data_sest$odchylka <- data_sest$vyska_stromu_m - prumerna_vyska_sest
 data_sest$ctverec_odchylky <- data_sest$odchylka^2
 ss_total_sest <- sum(data_sest$ctverec_odchylky)
+
+# The strip says: total sum of squares = RSS of the null model
+stopifnot(isTRUE(all.equal(deviance(mod_nulovy_sest), ss_total_sest)))
 ```
 
 ::: columns
@@ -943,7 +1208,7 @@ Součet čtverců: [`r format_value_cz(ss_total_sest, digits = 1)` m²]{.text-hg
 :::
 
 ::: {.fragment .takeaway-strip}
-Tomuto součtu říkáme [celkový součet čtverců]{.text-hgl-graphite} (*total sum of squares*).
+Tomuto součtu říkáme **[celkový součet čtverců]{.text-hgl-graphite}** (*total sum of squares*). Je to RSS nulového modelu; větší RSS odhadnutá přímka mít nemůže.
 :::
 
 ## Kolik rozdílů zůstane po odhadnutí přímky?
@@ -1003,7 +1268,7 @@ knitr::kable(
 )
 ```
 
-RSS: [`r format_value_cz(ss_res_sest, digits = 1)` m²]{.text-hgl-orange} · celkový: `r format_value_cz(ss_total_sest, digits = 1)` m²
+RSS: [`r format_value_cz(ss_res_sest, digits = 1)` m²]{.text-hgl-orange}; celkový: `r format_value_cz(ss_total_sest, digits = 1)` m²
 :::
 :::
 
@@ -1059,6 +1324,10 @@ $$
 - $SS_{\mathrm{res}}$ — [součet čtverců residuí]{.text-hgl-orange} (RSS) od odhadnuté přímky;
 - $SS_{\mathrm{total}}$ — [celkový součet čtverců]{.text-hgl-graphite} odchylek od průměru;
 - u šesti stromů: $R^2 = `r format_value_cz(r2_sest, digits = 3, math = TRUE)`$.
+:::
+
+::: {.fragment .takeaway-strip}
+[R² = 0]{.text-bold}: RSS = celkový součet, model není lepší než nulový model<br>[R² = 1]{.text-bold}: RSS = 0, všechny body leží na přímce
 :::
 
 ::::
@@ -1173,11 +1442,12 @@ nakreslit_natoceni <- function(sklon, velikost_textu = 1) {
   )
 }
 
-# Smooth back-and-forth sweep with a pause at both ends
+# Smooth back-and-forth sweep with a pause at both ends. The first frame
+#   shows the fitted line, because the PDF keeps only the first frame
 vec_krok <- (1 - cos(seq(from = 0, to = pi, length.out = 28))) / 2
 vec_sklony_animace <-
   sklon_odhad_sest *
-  c(rep(0, 8), vec_krok, rep(1, 8), rev(vec_krok))
+  c(rep(1, 8), rev(vec_krok), rep(0, 8), vec_krok)
 
 adresar_snimku <- file.path(tempdir(), "natoceni_primky")
 dir.create(adresar_snimku, showWarnings = FALSE)
@@ -1218,7 +1488,7 @@ Sledujte oranžové úsečky a sloupec RSS: kdy je R² nulové a kdy největší
 :::
 
 ::: {.notes}
-Všechny přímky procházejí středem dat (průměrný průměr kmene, průměrná výška). Vodorovná přímka je predikce průměrem, krajní poloha je odhadnutá přímka. Hodnota 1 − RSS / celkový součet čtverců se počítá pro každou polohu; R² modelu je ta pro odhadnutou přímku.
+Všechny přímky procházejí středem dat (průměrný průměr kmene, průměrná výška). Vodorovná přímka je model s jediným průměrem, krajní poloha je odhadnutá přímka. Hodnota 1 − RSS / celkový součet čtverců se počítá pro každou polohu; R² modelu je ta pro odhadnutou přímku.
 :::
 
 ## Stejných šest stromů, čtyři natočení přímky
@@ -1276,7 +1546,7 @@ list_natoceni_panely <-
         ggplot2::labs(
           x = NULL,
           y = NULL,
-          title = paste0("RSS ", format_value_cz(natoceni$rss, digits = 0), " · R² ", format_value_cz(natoceni$r2, digits = 2))
+          title = paste0("RSS ", format_value_cz(natoceni$rss, digits = 0), ", R² ", format_value_cz(natoceni$r2, digits = 2))
         ) +
         ggplot2::theme(
           plot.title = ggplot2::element_text(size = 15, face = "bold"),
@@ -1289,7 +1559,7 @@ cowplot::plot_grid(plotlist = list_natoceni_panely, nrow = 1)
 ```
 
 ::: {.fragment}
-Vodorovná přímka = predikce [průměrem]{.text-hgl-graphite}: R² = 0. Odhadnutá přímka: [nejmenší RSS]{.text-hgl-orange}, a proto [největší R²]{.text-hgl-indigo_velvet}.
+Vodorovná přímka = [jediný průměr]{.text-hgl-graphite}: R² = 0. Odhadnutá přímka: [nejmenší RSS]{.text-hgl-orange}, a proto [největší R²]{.text-hgl-indigo_velvet}.
 :::
 
 ## Dává `summary()` stejné R² pro všech `r nrow(data_stromy)` stromů?
@@ -1297,6 +1567,17 @@ Vodorovná přímka = predikce [průměrem]{.text-hgl-graphite}: R² = 0. Odhadn
 ```{r}
 #| label: spocitat-r2-vsechny
 #| include: false
+# Last lines of the summary() output, as R prints them
+# Hidden chunks print decimal commas; the copied output must match R
+vec_konec_souhrnu <-
+  local({
+    puvodni <- options(OutDec = ".")
+    on.exit(options(puvodni))
+    utils::tail(utils::capture.output(summary(object = mod_spolecny)), 4)
+  })
+vec_konec_souhrnu <- vec_konec_souhrnu[nzchar(trimws(vec_konec_souhrnu))]
+stopifnot(any(grepl("Multiple R-squared", vec_konec_souhrnu)))
+
 ss_total_vsechny <- sum(
   (data_stromy$vyska_stromu_m - mean(data_stromy$vyska_stromu_m))^2
 )
@@ -1315,6 +1596,19 @@ R^2 = 1 - \frac{`r format_value_cz(ss_res_spolecny, digits = 1, math = TRUE)`}{`
 $$
 
 ::: {.fragment}
+Konec výpisu `summary(object = mod_spolecny)`:
+
+```{r}
+#| label: konec-souhrnu
+#| echo: false
+#| comment: ""
+cat(vec_konec_souhrnu, sep = "\n")
+```
+
+[`Multiple R-squared`]{.text-hgl-indigo_velvet} v předposledním řádku je tentýž výpočet — nic nového.
+:::
+
+::: {.fragment}
 ```{r}
 #| label: r2-ze-summary
 #| echo: true
@@ -1322,15 +1616,11 @@ summary(object = mod_spolecny)$r.squared
 ```
 :::
 
-::: {.fragment}
-`Multiple R-squared` ve výpisu je [tentýž výpočet]{.text-hgl-indigo_velvet} — nic nového.
-:::
-
 ::::
 
 ##
 
-:::: {.slide-margin-top-15}
+:::: {.layout-stack .layout-center-y .slide-margin-top-15}
 
 ::: {.box-question}
 [Společná přímka má R² = `r format_value_cz(r2_spolecny, digits = 3)`. Co to znamená?]{.text-size-heading .text-bold}
@@ -1383,7 +1673,7 @@ Obhajitelná je [B]{.text-hgl-indigo_velvet}: R² popisuje podíl zachycené var
 - ve [stejných datech]{.text-hgl-graphite}, na kterých byl model odhadnut.
 :::
 :::
-::: {.column width="48%"}
+::: {.column width="48%" .fragment}
 ::: {.panel-question}
 [R² neříká]{.panel-title}
 
@@ -1410,17 +1700,17 @@ Obhajitelná je [B]{.text-hgl-indigo_velvet}: R² popisuje podíl zachycené var
 ::: columns
 ::: {.column width="32%"}
 ::: {.card-question}
-**A** · R² poroste
+**A)** R² poroste
 :::
 :::
 ::: {.column width="32%"}
 ::: {.card-question}
-**B** · R² může klesnout
+**B)** R² může klesnout
 :::
 :::
 ::: {.column width="32%"}
 ::: {.card-question}
-**C** · R² zůstane stejné
+**C)** R² zůstane stejné
 :::
 :::
 :::
@@ -1428,7 +1718,7 @@ Obhajitelná je [B]{.text-hgl-indigo_velvet}: R² popisuje podíl zachycené var
 ::::
 
 ::: {.notes}
-Hlasování rukou. Odpověď na dalším snímku; zde ji neprozrazovat.
+Hlasování rukou. Odpověď na dalším snímku; zde ji neprozrazovat. Otázka se týká řady modelů s průměrem kmene; další snímek ukáže i druhou vnořenou řadu přes průměry druhů.
 :::
 
 ## R² po přidání členů neklesne
@@ -1442,6 +1732,40 @@ data_porovnani <- data.frame(
   rss = purrr::map_dbl(list_kandidati, deviance),
   r2 = purrr::map_dbl(list_kandidati, ~ summary(.x)$r.squared)
 )
+
+# Named lookups so that the text never depends on row order
+vec_r2 <- rlang::set_names(data_porovnani$r2, vec_nazvy_modelu)
+vec_k <- rlang::set_names(data_porovnani$k, vec_nazvy_modelu)
+
+# The two nested chains, one panel each
+vec_retezce <- c("Řada přes společnou přímku", "Řada přes průměry druhů")
+data_retezce <-
+  data.frame(
+    retezec = factor(rep(vec_retezce, times = c(4, 3)), levels = vec_retezce),
+    model = factor(
+      c(
+        "Jediný průměr", "Společná přímka", "Posun mezi druhy", "Různé sklony",
+        "Jediný průměr", "Průměry druhů", "Posun mezi druhy"
+      ),
+      levels = vec_nazvy_modelu
+    )
+  )
+data_retezce$r2 <- unname(vec_r2[as.character(data_retezce$model)])
+
+# Axis labels: model name and its number of coefficients
+vec_popisky_retezce <- rlang::set_names(
+  paste0(stringr::str_wrap(vec_nazvy_modelu, width = 8), "\nk = ", vec_k),
+  vec_nazvy_modelu
+)
+
+# The text says: R² never falls along either chain, and the species model
+#   has more coefficients but a lower R² than the common line
+stopifnot(
+  !is.unsorted(data_retezce$r2[data_retezce$retezec == vec_retezce[1]]),
+  !is.unsorted(data_retezce$r2[data_retezce$retezec == vec_retezce[2]]),
+  vec_k[["Průměry druhů"]] > vec_k[["Společná přímka"]],
+  vec_r2[["Průměry druhů"]] < vec_r2[["Společná přímka"]]
+)
 ```
 
 ::: columns
@@ -1451,33 +1775,52 @@ data_porovnani <- data.frame(
 #| echo: false
 #| fig-width: 7
 #| fig-height: 5.4
-#| fig-alt: "R² tří kandidátních modelů roste od společné přímky přes posun mezi druhy k různým sklonům."
+#| fig-alt: "R² pěti kandidátních modelů ve dvou panelech, jeden pro každou vnořenou řadu. V řadě jediný průměr, společná přímka, posun mezi druhy a různé sklony R² stoupá. V řadě jediný průměr, průměry druhů a posun mezi druhy také stoupá, ale průměry druhů mají R² jen málo nad nulou. Pod každým modelem je počet koeficientů k."
+# The species-only label sits right of its point, clear of the rising line
+data_retezce$vpravo <- data_retezce$model == "Průměry druhů"
+
 ggplot2::ggplot(
-  data = data_porovnani,
-  mapping = ggplot2::aes(x = model, y = r2, group = 1)
+  data = data_retezce,
+  mapping = ggplot2::aes(x = model, y = r2, group = retezec)
 ) +
-  ggplot2::geom_line(colour = biostat_cols[["indigo_velvet"]], linewidth = 1) +
+  ggplot2::geom_line(colour = biostat_cols[["indigo_velvet"]], linewidth = 1.2) +
   ggplot2::geom_point(colour = biostat_cols[["indigo_velvet"]], size = 5) +
   ggplot2::geom_text(
+    data = data_retezce[!data_retezce$vpravo, ],
     mapping = ggplot2::aes(label = format_value_cz(r2, digits = 3)),
-    # First label sits left of its point so the rising line does not cross it
-    hjust = c(1.25, 0.5, 0.5),
-    vjust = c(0.5, -1.1, -1.1),
-    size = 6,
+    vjust = -1.1,
+    size = 5.5,
     colour = biostat_cols[["indigo_velvet"]]
   ) +
-  ggplot2::scale_x_discrete(labels = function(x) stringr::str_wrap(x, width = 10)) +
+  ggplot2::geom_text(
+    data = data_retezce[data_retezce$vpravo, ],
+    mapping = ggplot2::aes(label = format_value_cz(r2, digits = 3)),
+    hjust = -0.3,
+    vjust = 1.3,
+    size = 5.5,
+    colour = biostat_cols[["indigo_velvet"]]
+  ) +
+  ggplot2::facet_grid(
+    cols = ggplot2::vars(retezec),
+    scales = "free_x",
+    space = "free_x",
+    labeller = ggplot2::label_wrap_gen(width = 17)
+  ) +
+  ggplot2::scale_x_discrete(labels = vec_popisky_retezce) +
   ggplot2::scale_y_continuous(
-    limits = c(min(data_porovnani$r2) - 0.01, max(data_porovnani$r2) + 0.012),
-    labels = function(x) format_value_cz(x, digits = 2)
+    limits = c(0, 1),
+    breaks = seq(from = 0, to = 1, by = 0.2),
+    labels = function(x) format_value_cz(x, digits = 1)
   ) +
   ggplot2::labs(x = NULL, y = "R²") +
-  theme_l09
+  theme_l09 +
+  ggplot2::theme(
+    strip.text = ggplot2::element_text(face = "bold"),
+    axis.text.x = ggplot2::element_text(size = 14, lineheight = 0.9)
+  )
 ```
 :::
-::: {.column width="42%"}
-
-<br>
+::: {.column width="42%" .text-size-smaller}
 
 ```{r}
 #| label: tabulka-porovnani-r2
@@ -1493,9 +1836,11 @@ knitr::kable(
 ```
 
 ::: {.fragment}
-<br>
+Složitější z **vnořených modelů** umí [zopakovat jednodušší]{.text-hgl-indigo_velvet}: R² nejhůř zůstane stejné.
+:::
 
-Složitější model umí [zopakovat jednodušší]{.text-hgl-indigo_velvet}, a tak R² nejhůř zůstane stejné; klesnout nemůže.
+::: {.fragment}
+Průměry druhů: víc koeficientů než společná přímka (`r vec_k[["Průměry druhů"]]` vs `r vec_k[["Společná přímka"]]`), a přesto nižší R². Nejsou s ní vnořené.
 :::
 :::
 :::
@@ -1513,40 +1858,56 @@ list_nazvy_koeficientu <- purrr::map(list_kandidati, ~ names(coef(.x)))
 
 # Non-breaking spaces keep each coefficient name (with the species name)
 #   on one line instead of wrapping in the middle
+# Number of coefficients with the Czech plural, e.g. "4 koeficienty"
+text_pocet_koeficientu <- purrr::map_chr(
+  list_nazvy_koeficientu,
+  ~ paste(
+    length(.x),
+    dplyr::case_when(
+      length(.x) == 1 ~ "koeficient",
+      length(.x) %in% 2:4 ~ "koeficienty",
+      .default = "koeficientů"
+    )
+  )
+)
+
+# Species differences in the species-only model (all but the intercept)
+pocet_rozdilu_druhu <- length(list_nazvy_koeficientu[["Průměry druhů"]]) - 1
+
 text_koeficienty <- purrr::map_chr(
   list_nazvy_koeficientu,
   ~ paste0("`", gsub(" ", " ", .x, fixed = TRUE), "`", collapse = "<br>")
 )
 ```
 
-::: {.panel-question}
-Který seznam patří společné přímce, který posunu mezi druhy a který různým sklonům?
-:::
-
 ::: columns
-::: {.column width="56%"}
-::: {.card-indigo .text-size-smaller}
-[A[ · Posun mezi druhy · k = `r length(list_nazvy_koeficientu[[2]])`]{.fragment}]{.card-title}
-
-`r text_koeficienty[2]`
-:::
-:::
 ::: {.column width="42%"}
-::: {.card-indigo .text-size-smaller}
-[B[ · Společná přímka · k = `r length(list_nazvy_koeficientu[[1]])`]{.fragment}]{.card-title}
+::: {.card-indigo .text-size-smaller .fragment fragment-index=1}
+[Společná přímka: `r text_pocet_koeficientu[["Společná přímka"]]`]{.card-title}
 
-`r text_koeficienty[1]`
+`r text_koeficienty[["Společná přímka"]]`
+:::
+:::
+::: {.column width="56%"}
+::: {.card-indigo .text-size-smaller .fragment fragment-index=2}
+[Posun mezi druhy: `r text_pocet_koeficientu[["Posun mezi druhy"]]`]{.card-title}
+
+`r text_koeficienty[["Posun mezi druhy"]]`
 :::
 :::
 :::
 
-::: {.card-indigo .text-size-smaller}
-[C[ · Různé sklony · k = `r length(list_nazvy_koeficientu[[3]])`]{.fragment}]{.card-title}
+::: {.card-indigo .text-size-smaller .fragment fragment-index=3}
+[Různé sklony: `r text_pocet_koeficientu[["Různé sklony"]]`]{.card-title}
 
-`r text_koeficienty[3]`
+`r text_koeficienty[["Různé sklony"]]`
 :::
 
-## Jak R² opravit za počet koeficientů?
+::: {.fragment .text-size-smaller fragment-index=4}
+Jediný průměr: jen `(Intercept)`. Průměry druhů: `(Intercept)` a `r pocet_rozdilu_druhu` rozdíly druhů.
+:::
+
+## Jak R² upravit za počet koeficientů?
 
 ```{r}
 #| label: spocitat-adjustovane-r2-aditivni
@@ -1564,9 +1925,11 @@ stopifnot(
 )
 ```
 
+::: {.text-size-smaller}
 $$
-\text{adjustované R}^2 = 1 - \text{nezachycený podíl} \times \text{úprava za počet stromů a koeficientů}
+\text{adjustované R}^2 = 1 - \text{nezachycený podíl} \times \text{úprava za počet pozorování a koeficientů}
 $$
+:::
 
 ::: {.fragment}
 Posun mezi druhy: $R^2 = `r format_value_cz(r2_aditivni, digits = 3, math = TRUE)`$, [$n = `r n_stromu`$]{.text-hgl-graphite} stromů, [$k = `r k_aditivni`$]{.text-hgl-indigo_velvet} koeficienty
@@ -1592,78 +1955,211 @@ Ukažte, kde je shoda (1 − R²), velikost dat (n) a složitost (k). S každým
 
 :::: {.layout-stack .layout-center-y}
 
-Posun mezi druhy → Různé sklony: R² [`r format_value_cz(data_porovnani$r2[2], digits = 3)` → `r format_value_cz(data_porovnani$r2[3], digits = 3)`]{.text-hgl-indigo_velvet} · *k* `r data_porovnani$k[2]` → `r data_porovnani$k[3]` · *n* = `r n_stromu`
+Posun mezi druhy → Různé sklony: R² [`r format_value_cz(vec_r2[["Posun mezi druhy"]], digits = 3)` → `r format_value_cz(vec_r2[["Různé sklony"]], digits = 3)`]{.text-hgl-indigo_velvet}, *k* `r vec_k[["Posun mezi druhy"]]` → `r vec_k[["Různé sklony"]]`, *n* = `r n_stromu`
 
-[**A** · adjustované R² vzroste]{.text-size-heading}
+[**A)** adjustované R² vzroste]{.text-size-heading}
 
-[**B** · adjustované R² klesne]{.text-size-heading}
+[**B)** adjustované R² klesne]{.text-size-heading}
 
 ::::
 
-## Adjustované R² po přidání interakce klesne
+## Adjustované R² po přidání interakce klesne {.nostretch}
 
 ```{r}
 #| label: pripravit-adjustovane-r2-kandidatu
 #| include: false
 data_porovnani$r2_adj <- purrr::map_dbl(list_kandidati, ~ summary(.x)$adj.r.squared)
+vec_r2_adj <- rlang::set_names(data_porovnani$r2_adj, vec_nazvy_modelu)
+
+# The text says: adding the two slopes raises R² but lowers adjusted R²,
+#   and adjusted R² of the species model is almost zero
+stopifnot(
+  vec_r2[["Různé sklony"]] > vec_r2[["Posun mezi druhy"]],
+  vec_r2_adj[["Různé sklony"]] < vec_r2_adj[["Posun mezi druhy"]],
+  vec_r2_adj[["Průměry druhů"]] < 0.05
+)
+
+# Both measures of all five models; the detail panel repeats the three
+#   models with the diameter on a narrower scale
+vec_miry <- c("R²", "adjustované R²")
+vec_panely <- c("Všech pět modelů", "Detail: modely s průměrem kmene")
+data_miry <- data.frame(
+  model = rep(data_porovnani$model, times = 2),
+  mira = factor(rep(vec_miry, each = nrow(data_porovnani)), levels = vec_miry),
+  hodnota = c(data_porovnani$r2, data_porovnani$r2_adj)
+)
+data_miry_detail <- data_miry[data_miry$model %in% vec_modely_s_prumerem, ]
+data_miry_detail$model <- droplevels(data_miry_detail$model)
+data_graf_miry <- rbind(
+  data.frame(data_miry, panel = vec_panely[1]),
+  data.frame(data_miry_detail, panel = vec_panely[2])
+)
+data_graf_miry$panel <- factor(data_graf_miry$panel, levels = vec_panely)
+data_detail <- data_graf_miry[data_graf_miry$panel == vec_panely[2], ]
+
+# Labels in the full panel only for the models without the diameter; the
+#   mean-only model has 0 for both measures, so it is labelled once
+data_bez_prumeru <- data_graf_miry[
+  data_graf_miry$panel == vec_panely[1] &
+    !data_graf_miry$model %in% vec_modely_s_prumerem &
+    !(data_graf_miry$model == "Jediný průměr" & data_graf_miry$mira == "R²"),
+]
+
+# The shaded band in the full panel marks the range of the detail panel;
+#   invisible points fix the y range of each panel
+rozsah_detail <- range(data_detail$hodnota) + c(-0.008, 0.01)
+data_pas <- data.frame(
+  panel = factor(vec_panely[1], levels = vec_panely),
+  ymin = rozsah_detail[1],
+  ymax = rozsah_detail[2]
+)
+data_rozsahy <- data.frame(
+  panel = factor(rep(vec_panely, each = 2), levels = vec_panely),
+  model = factor(
+    rep(c("Jediný průměr", "Společná přímka"), each = 2),
+    levels = vec_nazvy_modelu
+  ),
+  hodnota = c(0, 1, rozsah_detail)
+)
+
+stopifnot(
+  vec_r2[["Jediný průměr"]] == 0,
+  isTRUE(all.equal(vec_r2_adj[["Jediný průměr"]], 0))
+)
+```
+
+```{r}
+#| label: pripravit-graf-r2-a-adjustovane
+#| include: false
+# One plot per panel, so that the detail panel can appear after a click;
+#   fixed scale limits keep the line keys in the legend of the full panel,
+#   which itself draws no lines
+nakreslit_miry <- function(nazev_panelu, legenda) {
+  vybrat_panel <- function(data) {
+    return(data[data$panel == nazev_panelu, ])
+  }
+
+  graf_miry <-
+    ggplot2::ggplot(
+      data = vybrat_panel(data_graf_miry),
+      mapping = ggplot2::aes(x = model, y = hodnota)
+    ) +
+    ggplot2::geom_rect(
+      data = vybrat_panel(data_pas),
+      mapping = ggplot2::aes(xmin = -Inf, xmax = Inf, ymin = ymin, ymax = ymax),
+      inherit.aes = FALSE,
+      fill = biostat_cols[["amethyst"]],
+      alpha = 0.15
+    ) +
+    ggplot2::geom_blank(data = vybrat_panel(data_rozsahy)) +
+    ggplot2::geom_line(
+      data = vybrat_panel(data_detail),
+      mapping = ggplot2::aes(group = mira, linetype = mira),
+      colour = biostat_cols[["indigo_velvet"]],
+      linewidth = 1
+    ) +
+    ggplot2::geom_point(
+      mapping = ggplot2::aes(shape = mira),
+      colour = biostat_cols[["indigo_velvet"]],
+      fill = biostat_cols[["white"]],
+      size = 4.5,
+      stroke = 1.4
+    ) +
+    ggplot2::geom_text(
+      data = vybrat_panel(data_detail),
+      mapping = ggplot2::aes(
+        label = format_value_cz(hodnota, digits = 3),
+        vjust = ifelse(mira == "R²", -1, 2),
+        hjust = ifelse(model == "Společná přímka", 0.9, 0.5)
+      ),
+      size = 5.5,
+      colour = biostat_cols[["indigo_velvet"]]
+    ) +
+    ggplot2::geom_text(
+      data = vybrat_panel(data_bez_prumeru),
+      mapping = ggplot2::aes(
+        label = format_value_cz(hodnota, digits = 3),
+        hjust = ifelse(mira == "R²", 1.3, -0.3)
+      ),
+      size = 5,
+      colour = biostat_cols[["indigo_velvet"]]
+    ) +
+    ggplot2::facet_wrap(facets = ggplot2::vars(panel)) +
+    ggplot2::scale_shape_manual(values = c(16, 21), limits = vec_miry) +
+    ggplot2::scale_linetype_manual(
+      values = c("solid", "dashed"),
+      limits = vec_miry
+    ) +
+    ggplot2::scale_x_discrete(
+      labels = function(x) stringr::str_wrap(x, width = 8)
+    ) +
+    ggplot2::scale_y_continuous(
+      labels = function(x) format_value_cz(x, digits = 2)
+    ) +
+    ggplot2::labs(x = NULL, y = NULL, shape = NULL, linetype = NULL) +
+    theme_l09 +
+    ggplot2::theme(
+      strip.text = ggplot2::element_text(face = "bold"),
+      axis.text.x = ggplot2::element_text(size = 14, lineheight = 0.9),
+      legend.key.width = ggplot2::unit(2.5, "lines"),
+      # The full panel is empty between the low and the high models
+      legend.position = legenda,
+      legend.position.inside = c(0.55, 0.5),
+      legend.direction = "vertical",
+      legend.background = ggplot2::element_rect(
+        fill = biostat_cols[["parchment"]],
+        colour = NA
+      )
+    )
+
+  return(graf_miry)
+}
 ```
 
 ::: columns
-::: {.column width="58%"}
+::: {.column width="50%"}
 ```{r}
-#| label: zobrazit-r2-a-adjustovane
+#| label: zobrazit-r2-a-adjustovane-vse
 #| echo: false
-#| fig-width: 7.5
-#| fig-height: 5.4
-#| fig-alt: "R² tří modelů stále roste, zatímco adjustované R² je nejvyšší u posunu mezi druhy a u různých sklonů klesne."
-data_r2_dlouhe <- data.frame(
-  model = rep(data_porovnani$model, times = 2),
-  mira = factor(
-    rep(c("R²", "adjustované R²"), each = nrow(data_porovnani)),
-    levels = c("R²", "adjustované R²")
-  ),
-  hodnota = c(data_porovnani$r2, data_porovnani$r2_adj)
-)
-
-ggplot2::ggplot(
-  data = data_r2_dlouhe,
-  mapping = ggplot2::aes(x = model, y = hodnota, group = mira, linetype = mira)
-) +
-  ggplot2::geom_line(colour = biostat_cols[["indigo_velvet"]], linewidth = 1) +
-  ggplot2::geom_point(colour = biostat_cols[["indigo_velvet"]], size = 4.5) +
-  ggplot2::geom_text(
-    mapping = ggplot2::aes(
-      label = format_value_cz(hodnota, digits = 3),
-      vjust = ifelse(mira == "R²", -1, 2)
-    ),
-    size = 5.5,
-    colour = biostat_cols[["indigo_velvet"]]
-  ) +
-  ggplot2::scale_linetype_manual(values = c("solid", "dashed")) +
-  ggplot2::scale_x_discrete(labels = function(x) stringr::str_wrap(x, width = 10)) +
-  ggplot2::scale_y_continuous(
-    limits = range(data_r2_dlouhe$hodnota) + c(-0.008, 0.01),
-    labels = function(x) format_value_cz(x, digits = 2)
-  ) +
-  ggplot2::labs(x = NULL, y = NULL, linetype = NULL) +
-  theme_l09
+#| fig-width: 5.5
+#| fig-height: 3.7
+#| out-width: "100%"
+#| fig-alt: "R² a adjustované R² všech pěti modelů: jediný průměr má obě míry nulové, průměry druhů jen málo nad nulou a tři modely s průměrem kmene kolem 0,78. Pás kolem 0,78 vyznačuje rozsah detailu."
+nakreslit_miry(nazev_panelu = vec_panely[1], legenda = "inside")
 ```
-:::
-::: {.column width="40%"}
 
-<br>
-
-Dva sklony navíc zlepšily R² jen o [`r format_value_cz(data_porovnani$r2[3] - data_porovnani$r2[2], digits = 3)`]{.text-hgl-indigo_velvet}.
-
-<br>
-
-::: {.fragment .panel-result}
-Zlomek $\frac{n-1}{n-k}$ vzrostl víc, než se zmenšil nezachycený podíl → [úprava zvítězila]{.text-hgl-orange}.
+::: {.fragment .text-size-smaller fragment-index=1}
+Průměry druhů: R² `r format_value_cz(vec_r2[["Průměry druhů"]], digits = 3)`, adjustované R² jen `r format_value_cz(vec_r2_adj[["Průměry druhů"]], digits = 3)`.
 :::
 :::
+::: {.column width="50%"}
+::: {.fragment fragment-index=2}
+```{r}
+#| label: zobrazit-r2-a-adjustovane-detail
+#| echo: false
+#| fig-width: 5.5
+#| fig-height: 3.7
+#| out-width: "100%"
+#| fig-alt: "Detail tří modelů s průměrem kmene: R² stále roste, adjustované R² je nejvyšší u posunu mezi druhy a u různých sklonů klesne."
+nakreslit_miry(nazev_panelu = vec_panely[2], legenda = "none")
+```
+
+::: {.text-size-smaller}
+Dva sklony navíc zlepšily R² jen o [`r format_value_cz(vec_r2[["Různé sklony"]] - vec_r2[["Posun mezi druhy"]], digits = 3)`]{.text-hgl-indigo_velvet}.
+:::
 :::
 
-## Co už o třech modelech víme?
+::: {.fragment .panel-result .text-size-smaller fragment-index=3}
+Zlomek $\frac{n-1}{n-k}$ vzrostl víc, než se zmenšil nezachycený podíl → [úprava zvítězila]{.text-hgl-indigo_velvet}.
+:::
+:::
+:::
+
+::: {.notes}
+Levý panel ukazuje všech pět modelů na celé škále: jediný průměr má obě míry nulové, průměry druhů leží těsně nad nulou. Pás vlevo odpovídá rozsahu pravého panelu, který se ukáže po kliknutí a zvětšuje tři modely s průměrem kmene. Tam je vidět, že R² po přidání dvou sklonů ještě mírně vzroste, kdežto adjustované R² klesne.
+:::
+
+## Co už o pěti modelech víme?
 
 :::: {.layout-stack .layout-center-y}
 
@@ -1676,15 +2172,16 @@ Jak poznáme, že je model dobrý?
 ::: {.panel-result}
 [Už umíme říct]{.panel-title}
 
-- R² měří [shodu s daty]{.text-hgl-indigo_velvet} a vždy upřednostní nejpružnější model.
+- R² měří [shodu s daty]{.text-hgl-indigo_velvet} a mezi vnořenými modely vždy upřednostní nejpružnější.
 - Adjustované R² upřednostní [posun mezi druhy]{.text-hgl-indigo_velvet}.
+- Modely bez průměru kmene výšky téměř nepopisují.
 :::
 :::
 ::: {.column width="48%" .fragment}
 ::: {.panel-question}
 [Zatím nevíme]{.panel-title}
 
-- Kdy se složitost [obecně vyplatí]{.text-hgl-orange}?
+- Kdy se složitost [obecně vyplatí]{.text-hgl-indigo_velvet}?
 - Vypadají residua vybraného modelu v pořádku?
 :::
 :::
@@ -1724,13 +2221,36 @@ Který byste upřednostnili? Co byste chtěli vědět, než se rozhodnete?
 ::: {.fragment .panel-result}
 [Princip úspornosti (*parsimony*)]{.panel-title}
 
-Složitější model upřednostníme jen tehdy, když [dostatečně zlepší shodu]{.text-hgl-orange} s daty.
+Složitější model upřednostníme jen tehdy, když [dostatečně zlepší shodu]{.text-hgl-indigo_velvet} s daty.
 :::
 
 ::::
 
 ::: {.notes}
 Oblek s desítkami švů sedí jen na tento jeden strom; jednoduchý kabát padne dobře i dalším stromům. Obraz nerozhoduje, který model je lepší; ptá se, zda se šití navíc vyplatí.
+:::
+
+## Jak kandidáty posoudit?
+
+:::: {.layout-stack .layout-center-y}
+
+::: {.text-size-smaller}
+| Způsob | Co sleduje | Zohlední složitost? |
+|---|---|---|
+| okem: přímky a residua | jak blízko leží body a zda residua tvoří vzor | jen úsudkem |
+| R² | podíl zachycené variability | ne |
+| adjustované R² | podíl zachycené variability po úpravě za počet koeficientů | ano |
+| AIC | shodu s daty a penalizaci za každou odhadovanou veličinu | ano |
+:::
+
+::: {.fragment .takeaway-strip}
+AIC je [jiný přístup]{.text-hgl-indigo_velvet} než R²: nevychází z podílu variability, ale z toho, jak pravděpodobná by byla data, kdyby model platil.
+:::
+
+::::
+
+::: {.notes}
+Shrnutí dosavadních způsobů: okem a podle R² už umíme, adjustované R² jsme právě viděli. AIC představí další snímek; zde jen naznačte, že nejde o další variantu R².
 :::
 
 ## AIC váží shodu i složitost
@@ -1766,22 +2286,22 @@ AIC [není podíl]{.text-hgl-orange} a nemá stejnou škálu jako R².
 
 ## Model má AIC `r format_value_cz(AIC(mod_spolecny), digits = 2)`. Je to dobrý model?
 
-:::: {.slide-margin-top-25}
+:::: {.layout-stack .layout-center-y}
 
 ::: columns
 ::: {.column width="32%"}
 ::: {.card-question}
-**A** · Ano, AIC je nízké.
+**A)** Ano, AIC je nízké.
 :::
 :::
 ::: {.column width="32%"}
 ::: {.card-question}
-**B** · Ne, AIC je vysoké.
+**B)** Ne, AIC je vysoké.
 :::
 :::
 ::: {.column width="32%"}
 ::: {.card-question}
-**C** · [Z jedné hodnoty to nepoznáme.]{.rn-circle-orange}
+**C)** [Z jedné hodnoty to nepoznáme.]{.rn-circle-orange}
 :::
 :::
 :::
@@ -1805,6 +2325,8 @@ data_porovnani$aic <- purrr::map_dbl(list_kandidati, AIC)
 aic_min <- min(data_porovnani$aic)
 data_porovnani$delta_aic <- data_porovnani$aic - aic_min
 model_min_aic <- as.character(data_porovnani$model[which.min(data_porovnani$aic)])
+vec_aic <- rlang::set_names(data_porovnani$aic, vec_nazvy_modelu)
+vec_delta_aic <- rlang::set_names(data_porovnani$delta_aic, vec_nazvy_modelu)
 ```
 
 $$
@@ -1813,7 +2335,7 @@ $$
 
 ::: {.fragment}
 
-Společná přímka: $`r format_value_cz(data_porovnani$aic[1], digits = 2, math = TRUE)` - `r format_value_cz(aic_min, digits = 2, math = TRUE)` = `r format_value_cz(data_porovnani$delta_aic[1], digits = 2, math = TRUE)`$
+Společná přímka: $`r format_value_cz(vec_aic[["Společná přímka"]], digits = 2, math = TRUE)` - `r format_value_cz(aic_min, digits = 2, math = TRUE)` = `r format_value_cz(vec_delta_aic[["Společná přímka"]], digits = 2, math = TRUE)`$
 :::
 
 ::: {.fragment}
@@ -1833,11 +2355,14 @@ knitr::kable(
 :::
 
 ::: {.fragment}
-[`r model_min_aic`]{.text-hgl-indigo_velvet} má ΔAIC = 0 · univerzální práh [nepoužíváme]{.text-hgl-orange}
+[`r model_min_aic`]{.text-hgl-indigo_velvet} má ΔAIC = 0; univerzální práh [nepoužíváme]{.text-hgl-orange}
 :::
 
 ## Ukazují R², adjustované R² a AIC na stejný model?
 
+:::: {.layout-stack .layout-center-y}
+
+::: {.text-size-smaller}
 ```{r}
 #| label: tabulka-syntezy
 #| echo: false
@@ -1848,20 +2373,88 @@ knitr::kable(
     `R² ↑` = format_value_cz(data_porovnani$r2, digits = 3),
     `adj. R² ↑` = format_value_cz(data_porovnani$r2_adj, digits = 3),
     `AIC ↓` = format_value_cz(data_porovnani$aic, digits = 2),
+    `ΔAIC` = format_value_cz(data_porovnani$delta_aic, digits = 2),
     check.names = FALSE
   ),
-  align = "lrrrr"
+  align = "lrrrrr"
+)
+
+# The answer says: highest R² for different slopes, highest adjusted R²
+#   and lowest AIC for the additive model, models without the diameter
+#   behind all models with it on all three measures
+vec_bez_prumeru <- c("Jediný průměr", "Průměry druhů")
+stopifnot(
+  names(which.max(vec_r2)) == "Různé sklony",
+  names(which.max(vec_r2_adj)) == "Posun mezi druhy",
+  names(which.min(vec_aic)) == "Posun mezi druhy",
+  max(vec_r2[vec_bez_prumeru]) < min(vec_r2[vec_modely_s_prumerem]),
+  max(vec_r2_adj[vec_bez_prumeru]) < min(vec_r2_adj[vec_modely_s_prumerem]),
+  min(vec_aic[vec_bez_prumeru]) > max(vec_aic[vec_modely_s_prumerem])
+)
+```
+:::
+
+::: {.panel-question}
+**Ve dvojici:** Proč R² upřednostní jiný model než adjustované R² a AIC? A jak dopadly modely bez průměru kmene?
+:::
+
+::: {.fragment .text-size-smaller}
+R² hodnotí [jen shodu]{.text-hgl-indigo_velvet}, adjustované R² a AIC [penalizují složitost]{.text-hgl-orange}: dva sklony navíc se nevyplatily. Modely bez průměru kmene zaostávají podle všech měr.
+:::
+
+::::
+
+## Výběr modelu je i výběr prediktorů
+
+```{r}
+#| label: spocitat-vyber-prediktoru
+#| include: false
+# AIC changes of the pairs that differ by one predictor or term
+pokles_aic_prumer_samotny <-
+  vec_aic[["Jediný průměr"]] -
+  vec_aic[["Společná přímka"]]
+pokles_aic_prumer_s_druhem <-
+  vec_aic[["Průměry druhů"]] -
+  vec_aic[["Posun mezi druhy"]]
+narust_aic_druh_samotny <-
+  vec_aic[["Průměry druhů"]] -
+  vec_aic[["Jediný průměr"]]
+pokles_aic_druh_s_prumerem <-
+  vec_aic[["Společná přímka"]] -
+  vec_aic[["Posun mezi druhy"]]
+narust_aic_interakce <-
+  vec_aic[["Různé sklony"]] -
+  vec_aic[["Posun mezi druhy"]]
+
+stopifnot(
+  pokles_aic_prumer_samotny > 0,
+  pokles_aic_prumer_s_druhem > 0,
+  narust_aic_druh_samotny > 0,
+  pokles_aic_druh_s_prumerem > 0,
+  narust_aic_interakce > 0
 )
 ```
 
-<br>
+:::: {.layout-stack .layout-center-y}
 
 ::: {.panel-question}
-**Ve dvojici:** Proč R² upřednostní jiný model než adjustované R² a AIC?
+**Ve dvojici:** Které dvojice modelů v tabulce se liší jen jedním prediktorem? Co z nich plyne pro predikci výšky?
 :::
 
-::: {.fragment}
-R² hodnotí [jen shodu]{.text-hgl-indigo_velvet}. Adjustované R² a AIC [penalizují složitost]{.text-hgl-orange} — dva sklony navíc se nevyplatily. Nejsou to tři hlasy o pravdě.
+::: incremental
+- **Průměr kmene:** AIC o [`r format_value_cz(pokles_aic_prumer_samotny, digits = 1)`]{.text-hgl-indigo_velvet} a [`r format_value_cz(pokles_aic_prumer_s_druhem, digits = 1)`]{.text-hgl-indigo_velvet} nižší → model ho potřebuje.
+- **Druh stromu:** sám AIC [zvýší o `r format_value_cz(narust_aic_druh_samotny, digits = 2)`]{.text-hgl-orange}, ke společné přímce ho [sníží o `r format_value_cz(pokles_aic_druh_s_prumerem, digits = 2)`]{.text-hgl-indigo_velvet} → pomůže jen s průměrem kmene.
+- **Interakce:** AIC [o `r format_value_cz(narust_aic_interakce, digits = 2)` vyšší]{.text-hgl-orange} → rozdílné sklony nepotřebujeme.
+:::
+
+::: {.fragment .takeaway-strip}
+Porovnání kandidátů je zároveň **výběr prediktorů**. Přínos prediktoru závisí na tom, které další prediktory model obsahuje.
+:::
+
+::::
+
+::: {.notes}
+Dvojice: jediný průměr → společná přímka a průměry druhů → posun mezi druhy (průměr kmene); jediný průměr → průměry druhů a společná přímka → posun mezi druhy (druh); posun mezi druhy → různé sklony (interakce). Proč druh sám nepomůže: bez průměru kmene zůstávají v residuích obrovské rozdíly mezi tenkými a tlustými stromy téhož druhu (residuální SD průměrů druhů `r format_value_cz(sigma(mod_druh), digits = 1)` m), a rozdíl mezi druhy se v nich ztratí. S průměrem kmene klesne typické residuum na `r format_value_cz(sigma(mod_aditivni), digits = 1)` m a posun druhů už vynikne. Stejně jako u více prediktorů čteme účinek druhu při stejném průměru kmene.
 :::
 
 ## Nejlépe podporovaný kandidát nemusí být dobrý model
@@ -1936,23 +2529,56 @@ graf_qq_aditivni <-
   ggplot2::stat_qq_line(colour = biostat_cols[["indigo_velvet"]], linewidth = 1.2) +
   ggplot2::labs(x = "Teoretické kvantily", y = "Kvantily residuí", title = "Q–Q graf") +
   theme_l09
+
+# Same bins as hist() in the written materials and the exercise
+histogram_residui <- hist(x = data_diagnostika$residuum, plot = FALSE)
+
+graf_histogram_aditivni <-
+  ggplot2::ggplot(data = data_diagnostika, mapping = ggplot2::aes(x = residuum)) +
+  ggplot2::geom_histogram(
+    breaks = histogram_residui$breaks,
+    fill = biostat_cols[["grey_olive"]],
+    colour = biostat_cols[["parchment"]]
+  ) +
+  ggplot2::scale_y_continuous(
+    breaks = seq(from = 0, to = max(histogram_residui$counts), by = 4)
+  ) +
+  ggplot2::labs(x = "Residuum (m)", y = "Počet stromů", title = "Histogram") +
+  theme_l09
+
+# Guard for the reading line: two humps, one on each side of zero,
+#   separated by a lower bin
+index_vrcholy <- sort(order(histogram_residui$counts, decreasing = TRUE)[1:2])
+stopifnot(
+  diff(index_vrcholy) > 1,
+  histogram_residui$mids[index_vrcholy[[1]]] < 0,
+  histogram_residui$mids[index_vrcholy[[2]]] > 0,
+  min(histogram_residui$counts[index_vrcholy[[1]]:index_vrcholy[[2]]]) <
+    min(histogram_residui$counts[index_vrcholy])
+)
 ```
 
 ::: {.r-stack}
 ```{r}
 #| label: zobrazit-diagnostiku-aditivniho-modelu
 #| echo: false
-#| fig-height: 3.6
-#| fig-alt: "Vlevo residua modelu Posun mezi druhy proti odhadnuté výšce, vpravo Q–Q graf residuí."
-cowplot::plot_grid(graf_residua_aditivni, graf_qq_aditivni, nrow = 1)
+#| fig-height: 3.2
+#| fig-alt: "Tři grafy residuí modelu Posun mezi druhy: residua proti odhadnuté výšce, histogram residuí a Q–Q graf residuí."
+cowplot::plot_grid(
+  graf_residua_aditivni,
+  graf_histogram_aditivni,
+  graf_qq_aditivni,
+  nrow = 1,
+  rel_widths = c(1.25, 1, 1)
+)
 ```
 
 ::: {.fragment}
 ```{r}
 #| label: zobrazit-diagnostiku-aditivniho-modelu-s-trendem
 #| echo: false
-#| fig-height: 3.6
-#| fig-alt: "Stejné grafy; v residuích je navíc vyhlazená oranžová křivka, která tvoří oblouk: nízké i nejvyšší odhadnuté výšky mají residua převážně pod nulou, středně vysoké nad nulou."
+#| fig-height: 3.2
+#| fig-alt: "Stejné tři grafy; v residuích je navíc vyhlazená oranžová křivka, která tvoří oblouk: nízké i nejvyšší odhadnuté výšky mají residua převážně pod nulou, středně vysoké nad nulou. Histogram má dva vrcholy, jeden pod nulou a jeden nad ní."
 cowplot::plot_grid(
   graf_residua_aditivni +
     ggplot2::geom_smooth(
@@ -1962,21 +2588,23 @@ cowplot::plot_grid(
       colour = biostat_cols[["orange"]],
       linewidth = 1.4
     ),
+  graf_histogram_aditivni,
   graf_qq_aditivni,
-  nrow = 1
+  nrow = 1,
+  rel_widths = c(1.25, 1, 1)
 )
 ```
 :::
 :::
 
-[**Ve dvojici:** Leží residua v celém rozsahu odhadnutých výšek náhodně kolem nuly?]{.text-size-smaller}
+[**Ve dvojici:** Histogram a Q–Q graf znáte z minulých lekcí — leží residua náhodně kolem nuly?]{.text-size-smaller}
 
 ::: {.fragment .text-size-smaller}
-Oranžová křivka jen vyhlazuje průběh bodů, aby byl vzor lépe vidět: residua tvoří [oblouk]{.text-hgl-orange} · Q–Q graf [není přímý]{.text-hgl-orange}.
+Křivka jen vyhlazuje body: residua tvoří [oblouk (nelinearita)]{.text-hgl-orange}, histogram má [dva vrcholy]{.text-hgl-orange} a Q–Q graf [není přímý]{.text-hgl-orange}.
 :::
 
 ::: {.notes}
-Vyhlazená křivka je tu nová (v předchozích lekcích nebyla); stačí říct, že sleduje průměrnou polohu residuí v každém místě grafu. Nízké i nejvyšší stromy leží převážně pod nulou, středně vysoké nad ní. Oblouk je skutečný a týká se všech tří kandidátů (viz residua společné přímky na začátku); druh stromu ho neodstraní. Nechte otázku otevřenou až do závěrečného snímku.
+Histogram a Q–Q graf residuí studenti znají z minulých lekcí; nový je jen jejich společný pohled s grafem residuí. Vyhlazená křivka je tu nová (v předchozích lekcích nebyla); stačí říct, že sleduje průměrnou polohu residuí v každém místě grafu. Oblouk pojmenujte i odborně: nelinearita, přímka nevystihuje zakřivený tvar vztahu. Dva vrcholy histogramu jsou tentýž oblouk z jiné strany: stromy uprostřed rozsahu mají spíše kladná residua, stromy na okrajích spíše záporná. Nízké i nejvyšší stromy leží převážně pod nulou, středně vysoké nad ní. Oblouk je skutečný a týká se všech tří kandidátů (viz residua společné přímky na začátku); druh stromu ho neodstraní. Nechte otázku otevřenou až do závěrečného snímku.
 :::
 
 ## Které stromy ovlivňují model nejvíc?
@@ -1984,7 +2612,7 @@ Vyhlazená křivka je tu nová (v předchozích lekcích nebyla); stačí říct
 ```{r}
 #| label: cookova-vzdalenost
 #| echo: false
-#| fig-height: 4.1
+#| fig-height: 3.7
 #| fig-alt: "Cookovy vzdálenosti všech stromů pro model Posun mezi druhy s přerušovanou orientační čarou 4/n; několik stromů leží nad ní."
 data_cook <- data.frame(
   poradi = seq_len(nobs(mod_aditivni)),
@@ -2009,14 +2637,14 @@ ggplot2::ggplot(data = data_cook, mapping = ggplot2::aes(x = poradi, y = cook)) 
   theme_l09
 ```
 
-Cookova vzdálenost: o kolik by se odhadnuté hodnoty změnily, kdyby strom chyběl. Nad orientační čarou $4/n$: [`r pocet_nad_hranici`]{.text-hgl-orange} stromy.
+Cookovu vzdálenost známe z minulých lekcí: o kolik by se odhadnuté hodnoty změnily, kdyby strom chyběl. Nad orientační čarou $4/n$: [`r pocet_nad_hranici`]{.text-hgl-orange} stromy.
 
 ::: {.fragment .takeaway-strip}
 Důvod [stromy prověřit]{.text-hgl-orange} — ne je automaticky odstranit.
 :::
 
 ::: {.notes}
-Cookova vzdálenost byla v předchozích lekcích jen v doplňujícím textu, proto ji krátce vysvětlete: jak moc by se odhadnuté hodnoty změnily, kdybychom jeden strom vynechali.
+Cookovu vzdálenost studenti znají z minulých lekcí (v hlavním výkladu od lekce o nejistotě odhadu, naposledy v minulé lekci); jen připomeňte, co měří: jak moc by se odhadnuté hodnoty změnily, kdybychom jeden strom vynechali.
 :::
 
 ## Obhajte model dvěma větami
@@ -2024,15 +2652,15 @@ Cookova vzdálenost byla v předchozích lekcích jen v doplňujícím textu, pr
 :::: {.layout-stack .layout-center-y}
 
 ::: {.panel-question}
-[40 s sami · ve dvojici porovnejte]{.panel-title}
+[40 s sami, pak ve dvojici porovnejte]{.panel-title}
 
-„Ze tří kandidátů vybíráme model ____, protože ____.“
+„Z pěti kandidátů vybíráme model ____, protože ____.“
 
 „Omezením tohoto závěru je ____.“
 :::
 
 ::: {.fragment}
-Opřete se aspoň o [dva různé druhy důkazů]{.text-hgl-orange}: shodu, složitost, diagnostiku, biologický smysl.
+Opřete se aspoň o [dva různé druhy důkazů]{.text-hgl-indigo_velvet}: shodu, složitost, diagnostiku, biologický smysl.
 :::
 
 ::::
@@ -2046,6 +2674,7 @@ Opřete se aspoň o [dva různé druhy důkazů]{.text-hgl-orange}: shodu, slož
 ::: {.panel-result}
 [Posun mezi druhy]{.panel-title}
 
+- potřebuje průměr kmene i druh stromu;
 - zachytí rozdíly mezi druhy, které společná přímka přehlíží;
 - nejvyšší adjustované R² ([`r format_value_cz(max(data_porovnani$r2_adj), digits = 3)`]{.text-hgl-indigo_velvet}) a nejnižší AIC.
 :::
@@ -2054,9 +2683,10 @@ Opřete se aspoň o [dva různé druhy důkazů]{.text-hgl-orange}: shodu, slož
 ::: {.panel-question}
 [Omezení]{.panel-title}
 
-- vybírali jsme jen ze tří kandidátů;
-- residua tvoří [oblouk]{.text-hgl-orange}: přímka nevystihuje tvar vztahu;
+- vybírali jsme jen z pěti kandidátů;
+- residua tvoří [oblouk (nelinearita)]{.text-hgl-orange}: přímka nevystihuje tvar vztahu;
 - `r nobs(mod_aditivni)` stromů, Q–Q graf není přímý;
+- stromy bereme jako nezávislé (výběr stromů není popsán);
 - pozorovací data: nejde o příčinný efekt druhu.
 :::
 :::
@@ -2075,9 +2705,9 @@ Dobrý model nepoznáme podle jediného čísla. Obhajoba propojuje [otázku, sh
 ::: incremental
 1. Položte biologickou otázku.
 2. Prohlédněte a zobrazte data.
-3. Určete malou sadu [zdůvodněných kandidátů]{.text-hgl-indigo_velvet}.
-4. Použijte [stejnou odezvu a stejná pozorování]{.text-hgl-graphite}.
-5. Porovnejte přímky, residua, R², adjustované R² a AIC.
+3. Určete [zdůvodněné kandidáty]{.text-hgl-indigo_velvet} s prediktorem i bez něj.
+4. Použijte [stejnou odezvu a pozorování]{.text-hgl-graphite}.
+5. Porovnejte residua, R², adj. R² a AIC.
 6. Zkontrolujte předpoklady a vlivná pozorování.
 7. Obhajte závěr a [pojmenujte omezení]{.text-hgl-orange}.
 :::
@@ -2087,9 +2717,20 @@ Dobrý model nepoznáme podle jediného čísla. Obhajoba propojuje [otázku, sh
 <br>
 
 ::: {.box-warning}
-Automatické přidávání a odebírání členů vytvoří mnoho modelů, ale [neurčí, které dávají biologický smysl]{.text-hgl-orange}.
+**Dopředný výběr** prediktorů (např. `step()`) je běžný, ale:
+
+- o modelu rozhoduje algoritmus, [ne biologická otázka]{.text-hgl-orange};
+- p-hodnoty a intervaly vybraného modelu neplatí;
+- odhady a R² jsou nadsazené;
+- výsledek je nestabilní.
 :::
 :::
+:::
+
+[Whittingham a kol. 2006, *J. Anim. Ecol.*; Mundry a Nunn 2009, *Am. Nat.*]{.footer}
+
+::: {.notes}
+Dopředný výběr začíná u nulového modelu a v každém kroku přidá člen, který nejvíc sníží AIC (nebo má nejmenší p-hodnotu). V průzkumu tří ekologických a etologických časopisů z roku 2004 ho v některé formě použilo 57 % studií s vícenásobnou regresí (Whittingham a kol. 2006). U našich stromů by skončil u posunu mezi druhy, tedy stejně jako naše porovnání — problémy jsou obecné: skryté mnohonásobné testování a příliš častý falešně „významný“ výsledek (Mundry a Nunn 2009), nadsazené koeficienty a R² (Harrell 2015), nestabilní výběr. Podrobnosti a zdroje jsou v doplňujícím rámečku skript.
 :::
 
 ## Co si odnést
@@ -2100,13 +2741,14 @@ Automatické přidávání a odebírání členů vytvoří mnoho modelů, ale [
 - R² = podíl zachycené variability; počítá se z celkového součtu čtverců a RSS.
 - Po přidání členu R² [neklesne]{.text-hgl-indigo_velvet}, a proto samo model nevybírá.
 - Adjustované R² a AIC [penalizují složitost]{.text-hgl-orange}, každé jinak; AIC je [relativní]{.text-hgl-indigo_velvet}.
-- Kandidáty určujeme [předem]{.text-hgl-orange}: stejná odezva, stejná pozorování.
-- Obhajoba spojuje [několik druhů důkazů]{.text-hgl-orange} včetně diagnostiky a omezení.
+- Kandidáty určujeme [předem]{.text-hgl-indigo_velvet}: stejná odezva, stejná pozorování.
+- Výběr modelu je i [výběr prediktorů]{.text-hgl-indigo_velvet}: porovnáváme modely s prediktorem a bez něj.
+- Obhajoba spojuje [několik druhů důkazů]{.text-hgl-indigo_velvet} včetně diagnostiky a omezení.
 :::
 
 ::::
 
-[Data: J. Marshall, University of Idaho · `lgrdata::allometry` · CC0]{.footer}
+[Data: J. Marshall, University of Idaho; `lgrdata::allometry`; licence CC0]{.footer}
 
 ## Co když žádná přímka nestačí?
 
@@ -2127,7 +2769,7 @@ include_optional_figure(data_source = "stromy_strop.png")
 :::
 :::
 ::: {.column width="36%"}
-[Všechny tři kandidáty jsme kreslili jako přímky — a residua přesto tvoří oblouk.]{.text-size-heading}
+[Všechny tři kandidáty s průměrem kmene jsme kreslili jako přímky — a residua přesto tvoří oblouk.]{.text-size-heading}
 :::
 :::
 
