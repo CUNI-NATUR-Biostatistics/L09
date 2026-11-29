@@ -3,7 +3,7 @@
 ## Scope
 
 - Lesson: L09 — Porovnání kandidátních modelů: R², adjustované R² a AIC
-- **Current status (2026-10-19): the four watercolour replacements and portrait title image have been generated and integrated locally; see „Watercolour redraw and title image (2026-10-19)“ below.** That section is the current specification and execution record. The paper-cut series (2026-10-05) is historical. The deck uses the standard disclosure „Ilustrace vytvořená pomocí AI.“ on slides 1, 2, 42, 47 and 55.
+- **Current status (2026-10-19): the four watercolour replacements and portrait title image have been generated and integrated locally; see „Watercolour redraw and title image (2026-10-19)“ below.** That section is the current specification and execution record. The paper-cut series (2026-10-05) is historical. The deck uses the standard disclosure „Ilustrace vytvořená pomocí AI.“ on slides 1, 2, 43, 50 and 58 (58-slide deck after the 2026-11-26 pre-teaching review; slide numbers in the dated sections below refer to the deck at that time).
 - Status in 2026-10-05: **generated and integrated on 2026-10-05.** The approved plan (G1–G4) is recorded in `Workflow/records/2026-10-05-stage-4-presentation.md`. All four placeholder positions in `Presentation/presentation.qmd` now display the selected illustrations. Human review of the finished presentation remains open.
 - Historical generation route (2026-10-05): OpenAI built-in `image_gen`, one generation per image, followed by one targeted edit each for G1 and G3. Those superseded images were opaque landscape PNGs (1672 × 941, approximately 16:9). Their submitted prompts and selected/rejected output identifiers remain in `GENERATED_IMAGE_PROMPTS.json`; the current watercolour execution is recorded separately in `GENERATED_IMAGE_PROMPTS_20261019.json`.
 - Student-facing metadata: each current occurrence has Czech alternative text and the visible caption `Ilustrace vytvořená pomocí AI.` in `Presentation/presentation.qmd`.
@@ -60,7 +60,7 @@ Lighting/mood: bright, curious, lightly comic
 | G3 — `stromy_krejci.png` | `exec-07dd6e0c-3f41-477b-a444-63f7170c4a7d.png` | `52d4cd542768907b983f206da803123ee33d6202c71d69aa253ec5e707c87589` |
 | G4 — `stromy_strop.png` | `exec-78363219-d86c-4109-906d-73bf9c14e3d6.png` | `5294cf14c872d2970f3a3e77fedfc6ffe8947770bbcb8127ea0a6784ee0dcf1a` |
 
-## G2 — `stromy_porota.png` (slide 45)
+## G2 — `stromy_porota.png` (slide 47)
 
 - Teaching role: a memorable image of the candidate-set limit. We rank only the candidates we invited.
 - Alt: `Porota lesních zvířat hodnotí tři kandidáty na pódiu, zatímco čtvrtý, nepozvaný kandidát čeká za dveřmi.`
@@ -77,7 +77,7 @@ Constraints (in addition to the shared ones): score cards blank; no crown, troph
 [append the shared visual language above]
 ```
 
-## G3 — `stromy_krejci.png` (slide 40)
+## G3 — `stromy_krejci.png` (slide 42)
 
 - Teaching role: a metaphor for fit versus complexity. Tailoring to every bump of one tree fits *this* tree but needs many seams; a simple coat fits well enough.
 - Alt: `Krejčí obléká jehličnan do obleku s desítkami švů kopírujících každý hrbol; vedle visí jednoduchý dobře padnoucí kabát.`
@@ -94,7 +94,7 @@ Constraints (in addition to the shared ones): neither garment is marked as bette
 [append the shared visual language above]
 ```
 
-## G4 — `stromy_strop.png` (slide 53)
+## G4 — `stromy_strop.png` (slide 55)
 
 - Teaching role: an open-question bridge to L10. A straight line can keep rising where real growth levels off.
 - Alt: `Obří rovné měřidlo stoupá až do mraků, zatímco staré tlusté stromy vedle něj už do výšky nerostou.`
@@ -123,9 +123,9 @@ Constraints (in addition to the shared ones): no tick marks or scale on the stic
 |---|---|---|---|---|
 | `stromy_titulni_ilustrace.png` | 1 (title) | Introduce „Jak poznáme, že je model dobrý?“: three candidate descriptions of the same trees, judged with no winner | Liška a veverka u terénního stolku s pásmem pod třemi různými jehličnany; opřené dřevěné destičky ukazují tři uspořádání fialových tyček a sova je z větve zamyšleně posuzuje. Ilustrace vytvořená pomocí AI. | Generated 2026-10-19 after G1–G4 |
 | `stromy_mereni.png` | 2 | Ground species, diameter at 1,3 m and height before the data | Liška na lesní měřicí stanici omotává pásmo kolem kmene ve výšce prsou a veverka zaměřuje vrchol stromu; vedle sebe stojí tři různé jehličnany. | Replaced 2026-10-19 |
-| `stromy_krejci.png` | 42 | Fit versus complexity (parsimony) | Liška krejčí šije jehličnanu oblek s desítkami švů a špendlíků, které kopírují každý hrbol kmene; vedle visí jednoduchý dobře padnoucí kabát a za nimi čeká další strom. | Replaced 2026-10-19 |
-| `stromy_porota.png` | 47 | Candidate-set limit: only invited candidates are ranked | Porota lesních zvířat s prázdnými hodnoticími kartičkami posuzuje na pódiu tři kandidáty, každého s jiným uspořádáním rovných tyček; za pootevřenými dveřmi čeká čtvrtý kandidát s prohnutou tyčkou. | Replaced 2026-10-19 |
-| `stromy_strop.png` | 55 | Open bridge to the next lesson: a straight line keeps rising where growth levels off | Řada jehličnanů od mladých po staré: jejich výška nejprve roste a pak se ustálí, zatímco obří rovná fialová tyč stoupá dál až do mraků; liška a veverka se na ni udiveně dívají. | Replaced 2026-10-19 |
+| `stromy_krejci.png` | 43 | Fit versus complexity (parsimony) | Liška krejčí šije jehličnanu oblek s desítkami švů a špendlíků, které kopírují každý hrbol kmene; vedle visí jednoduchý dobře padnoucí kabát a za nimi čeká další strom. | Replaced 2026-10-19 |
+| `stromy_porota.png` | 50 | Candidate-set limit: only invited candidates are ranked | Porota lesních zvířat s prázdnými hodnoticími kartičkami posuzuje na pódiu tři kandidáty, každého s jiným uspořádáním rovných tyček; za pootevřenými dveřmi čeká čtvrtý kandidát s prohnutou tyčkou. | Replaced 2026-10-19 |
+| `stromy_strop.png` | 58 | Open bridge to the next lesson: a straight line keeps rising where growth levels off | Řada jehličnanů od mladých po staré: jejich výška nejprve roste a pak se ustálí, zatímco obří rovná fialová tyč stoupá dál až do mraků; liška a veverka se na ni udiveně dívají. | Replaced 2026-10-19 |
 
 ### Series rules
 
@@ -161,7 +161,7 @@ Composition: wide, compact, trees and characters centred, readable when projecte
 [append the shared style block]
 ```
 
-### G3 — `stromy_krejci.png` (slide 42)
+### G3 — `stromy_krejci.png` (slide 43)
 
 - Teaching role: a metaphor for fit versus complexity. Tailoring to every bump of one tree fits this tree but adds many seams; a simple coat fits well enough and would fit another tree too.
 - Czech alt text: „Liška krejčí šije jehličnanu oblek s desítkami švů a špendlíků, které kopírují každý hrbol kmene; vedle visí jednoduchý dobře padnoucí kabát a za nimi čeká další strom.“
@@ -175,7 +175,7 @@ Composition: tailor, tree and suit left-centre, coat on its stand right-centre, 
 [append the shared style block]
 ```
 
-### G2 — `stromy_porota.png` (slide 47)
+### G2 — `stromy_porota.png` (slide 50)
 
 - Teaching role: the candidate-set limit. We rank only the candidates we invited; a model outside the set could describe the trees better.
 - Czech alt text: „Porota lesních zvířat s prázdnými hodnoticími kartičkami posuzuje na pódiu tři kandidáty, každého s jiným uspořádáním rovných tyček; za pootevřenými dveřmi čeká čtvrtý kandidát s prohnutou tyčkou.“
@@ -189,7 +189,7 @@ Composition: jury seen from behind or three-quarter view in the lower foreground
 [append the shared style block]
 ```
 
-### G4 — `stromy_strop.png` (slide 55)
+### G4 — `stromy_strop.png` (slide 58)
 
 - Teaching role: open question bridging to the next lesson. A straight line keeps rising where real growth levels off.
 - Czech alt text: „Řada jehličnanů od mladých po staré: jejich výška nejprve roste a pak se ustálí, zatímco obří rovná fialová tyč stoupá dál až do mraků; liška a veverka se na ni udiveně dívají.“

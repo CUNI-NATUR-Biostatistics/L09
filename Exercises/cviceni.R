@@ -50,11 +50,12 @@
 #--------------------------------------------------#
 # Hlavní úlohy U01–U08 řešte v uvedeném pořadí, protože na sebe navazují.
 # Pozdější úlohy používají tabulku data_stromy z přípravy, modely
-# mod_spolecny, mod_aditivni a mod_interakce z ukázky a úlohy U02,
-# tabulku data_predikce z ukázky před U03, sst_vyska a další objekty
-# z ukázek a úloh U04 a U05 a tabulku data_porovnani z úlohy U06.
+# mod_nulovy a mod_spolecny z ukázky před U02, modely mod_druh,
+# mod_aditivni a mod_interakce z úlohy U02, tabulku data_predikce z ukázky
+# před U03, sst_vyska a další objekty z ukázek a úloh U04 a U05 a tabulku
+# data_porovnani z úlohy U06.
 # Kód v ukázkách, který není zakomentovaný, spusťte; úlohy na něm staví.
-# Úlohy navíc N01–N20 jsou dobrovolné. Slouží k dalšímu procvičování,
+# Úlohy navíc N01–N21 jsou dobrovolné. Slouží k dalšímu procvičování,
 # klidně i po praktiku, a nemusíte je stihnout.
 #
 # Spouštění kódu:
@@ -87,13 +88,15 @@
 # - vysvětlit, proč nejvyšší R² automaticky neznamená nejlepší model;
 # - rozlišit, jak R², adjustované R² a AIC zacházejí se shodou
 #   a složitostí, a používat AIC jen k relativnímu porovnání;
-# - sestavit malou sadu biologicky zdůvodněných kandidátních modelů
-#   se stejnou odezvou a stejnými pozorováními;
+# - sestavit malou sadu biologicky zdůvodněných kandidátních modelů,
+#   včetně modelů s určitým prediktorem a bez něj, se stejnou odezvou
+#   a stejnými pozorováními;
 # - obhájit volbu modelu pomocí biologické otázky, složitosti,
 #   diagnostiky a interpretovatelnosti a pojmenovat její omezení.
 #
 # Navazujeme na předchozí lekce: datové rámce, faktory, lm(), vzorce
-# s + a *, predict(), residua, Q–Q grafy a vliv jednotlivých pozorování.
+# s + a *, predict(), residua, jejich histogramy a Q–Q grafy a vliv
+# jednotlivých pozorování.
 # Nové funkce vysvětlujeme vždy u úlohy, kde je poprvé potřebujete.
 
 #--------------------------------------------------#
@@ -129,7 +132,13 @@ data_stromy$druh_stromu <-
 # hmotnost_vetvi_kg ... suchá hmotnost větví v kg.
 # Zdroj: allometry, lgrdata 0.1.1, John Marshall, University of Idaho, CC0.
 # Podrobnosti najdete na webu kurzu v odkazu „Původ dat o allometrii stromů“.
-# Pozor: jde o jiné stromy než v minulé lekci. Tam výška pomáhala odhadnout
+# Každý strom je v tabulce jen jednou. Dokumentace dat neuvádí, jak byly
+# stromy vybrány, proto je bereme jako nezávislá pozorování. Nezávislost
+# posuzujeme podle způsobu sběru dat, ne podle grafu.
+# Průměry kmene všech tří druhů se široce překrývají: každý druh má tenké
+# i tlusté stromy a společný rozsah je asi od 6 do 70 cm. Druhy proto
+# můžeme porovnat při stejném průměru kmene.
+# Pozor: jde o jiné stromy než v minulé lekci. Tam výška pomáhala predikovat
 # objem dřeva, byla tedy prediktorem; tady je výška odezvou.
 #
 # Druhy budeme v grafech rozlišovat barvou i tvarem bodu, proto si
@@ -157,6 +166,10 @@ vec_symboly_druhu <-
 #
 # Vzorce modelů (odezva je modelovaná veličina, x numerický prediktor,
 # skupina faktor):
+# - odezva ~ 1            model bez prediktoru (nulový model): jen
+#                         intercept, tedy průměr odezvy, pro všechna
+#                         pozorování stejný;
+# - odezva ~ skupina      každá skupina má vlastní průměr odezvy;
 # - odezva ~ x            jedna přímka pro všechny skupiny;
 # - odezva ~ x + skupina  každá skupina má vlastní intercept, sklon je
 #                         společný (rovnoběžné přímky);
@@ -164,8 +177,8 @@ vec_symboly_druhu <-
 #                         (model s interakcí).
 #
 # Faktor se třemi úrovněmi přidá do modelu dva koeficienty (kontrasty).
-# Každý vyjadřuje rozdíl jedné úrovně oproti referenční úrovni. Referenční
-# druh je první v levels(x = data_stromy$druh_stromu).
+# Každý vyjadřuje rozdíl jedné úrovně oproti referenční skupině. Referenční
+# skupinou je druh, který je první v levels(x = data_stromy$druh_stromu).
 #
 # Výběr z tabulky:
 # - $ vybírá sloupec podle jména, například data_stromy$vyska_stromu_m.
@@ -232,25 +245,46 @@ colSums(x = is.na(x = data_stromy))
 # rozdíl ve výšce způsobuje druh?
 
 #--------------------------------------------------#
-## Tři biologické představy -----
+## Pět biologických představ -----
 #--------------------------------------------------#
-# Vztah výšky stromu a průměru kmene si můžeme představit třemi způsoby:
+# Co výšku stromu ovlivňuje, si můžeme představit pěti způsoby:
 #
-# 1. Společná přímka: všechny tři druhy sdílejí jednu přímku.
-# 2. Posun mezi druhy (aditivní model): každý druh má vlastní přímku,
-#    ale všechny jsou rovnoběžné. Při stejném průměru může být jeden druh
-#    vyšší než jiný, rozdíl je však u tenkých i tlustých stromů stejný.
-# 3. Různé sklony (model s interakcí): každý druh má vlastní přímku
+# 1. Jediný průměr (nulový model): výška nesouvisí s průměrem kmene ani
+#    s druhem; všechny stromy mají stejnou očekávanou výšku.
+# 2. Společná přímka: výška závisí jen na průměru kmene, u všech druhů
+#    stejně. Všechny tři druhy sdílejí jednu přímku.
+# 3. Průměry druhů: druhy se liší průměrnou výškou, ale výška s průměrem
+#    kmene nesouvisí.
+# 4. Posun mezi druhy (model bez interakce, aditivní): každý druh má
+#    vlastní přímku, ale všechny jsou rovnoběžné. Při stejném průměru může
+#    být jeden druh vyšší než jiný, rozdíl je však u tenkých i tlustých
+#    stromů stejný.
+# 5. Různé sklony (model s interakcí): každý druh má vlastní přímku
 #    s vlastním sklonem. Rozdíl výšek mezi druhy se proto může s průměrem
 #    kmene měnit.
 #
-# V dalších úlohách používáme tyto tři názvy.
+# V dalších úlohách používáme těchto pět názvů.
 #
 # Každou představu zapíšeme jako jeden lineární model. Těmto modelům
-# říkáme kandidátní modely. Všechny tři sestavíme dříve, než je začneme
-# porovnávat čísly.
+# říkáme kandidátní modely. Všech pět sestavíme dříve, než je začneme
+# porovnávat čísly. Některé dvojice kandidátů se liší právě jedním
+# prediktorem nebo členem, například jediný průměr a společná přímka, které
+# se liší jen průměrem kmene. Porovnání takové dvojice ukáže, zda model
+# daný prediktor potřebuje.
 #
-# Ukázka pro první představu, společnou přímku:
+# Pozor na dvojí význam slova průměr: v názvech Jediný průměr a Průměry
+# druhů jde o průměrnou výšku, u prediktoru o průměr kmene.
+#
+# Ukázka pro první dvě představy. Jednička ve vzorci vyska_stromu_m ~ 1
+# znamená model bez prediktoru: má jen intercept a ten se rovná průměrné
+# výšce všech stromů.
+mod_nulovy <-
+  lm(
+    formula = vyska_stromu_m ~ 1,
+    data = data_stromy
+  )
+coef(object = mod_nulovy)
+mean(x = data_stromy$vyska_stromu_m)
 mod_spolecny <-
   lm(
     formula = vyska_stromu_m ~ prumer_kmene_cm,
@@ -263,22 +297,24 @@ coef(object = mod_spolecny)
 #----------------------------------------#
 
 # Zadání:
-# 1. Podle ukázky vytvořte z data_stromy zbývající dva kandidátní modely:
+# 1. Podle ukázky vytvořte z data_stromy zbývající tři kandidátní modely:
 #
+#      mod_druh:      vyska_stromu_m ~ druh_stromu
 #      mod_aditivni:  vyska_stromu_m ~ prumer_kmene_cm + druh_stromu
 #      mod_interakce: vyska_stromu_m ~ prumer_kmene_cm * druh_stromu
 #
 # 2. Funkce nobs() vrací počet pozorování, která model použil. Zjistěte
-#    tento počet u všech tří modelů, tedy i u mod_spolecny.
-# 3. Ke každému z nových modelů napište do komentáře, které ze tří
+#    tento počet u všech pěti modelů, tedy i u mod_nulovy a mod_spolecny.
+# 3. Ke každému z nových modelů napište do komentáře, které z pěti
 #    představ odpovídá.
 
 # Vaše řešení:
 
 
 # Nápověda 1:
-# U každého vzorce si položte dvě otázky. Smí mít druhy při stejném průměru
-# různou výšku? Smí mít přímky druhů různý sklon?
+# U každého vzorce si položte tři otázky. Smí výška záviset na průměru
+# kmene? Smí mít druhy při stejném průměru různou výšku? Smí mít přímky
+# druhů různý sklon?
 #
 # Nápověda 2:
 # Zkopírujte ukázku lm() a změňte jen název objektu a vzorec v argumentu
@@ -286,8 +322,9 @@ coef(object = mod_spolecny)
 # nobs(object = mod_aditivni).
 #
 # Očekávaný výsledek:
-# Všechny tři modely použily 63 stromů. Model se znaménkem + odpovídá
-# rovnoběžným přímkám, model se znaménkem * přímkám s různými sklony.
+# Všech pět modelů použilo 63 stromů. Model jen s druhem odpovídá
+# průměrům druhů, model se znaménkem + rovnoběžným přímkám (posun mezi
+# druhy), model se znaménkem * přímkám s různými sklony.
 #
 # Interpretace:
 # Proč všechny kandidátní modely sestavujeme dříve, než uvidíme, který
@@ -296,8 +333,10 @@ coef(object = mod_spolecny)
 #--------------------------------------------------#
 ## Co se změnilo na přímkách? -----
 #--------------------------------------------------#
-# Abychom modely viděli, nakreslíme jejich přímky do grafu. K tomu
-# potřebujeme tabulku průměrů kmene, pro které model odhadne výšku.
+# Abychom modely viděli, nakreslíme přímky tří modelů s průměrem kmene.
+# Dva modely bez průměru kmene mají místo přímek vodorovné čáry; nakreslit
+# je můžete v úloze navíc N21. Pro kreslení potřebujeme tabulku průměrů
+# kmene, pro které model predikuje výšku.
 # Následující kód tuto tabulku vytvoří; spusťte ho beze změn.
 # - seq() vytvoří 40 rovnoměrně rozložených průměrů od 7 do 69 cm.
 #   Tento rozsah leží uvnitř naměřených průměrů každého druhu.
@@ -314,7 +353,7 @@ data_predikce <-
     druh_stromu = levels(x = data_stromy$druh_stromu)
   )
 # Ukázka: predikce výšky podle společné přímky uložíme do nového sloupce.
-# predict() spočítá odhad pro každý řádek tabulky data_predikce.
+# predict() spočítá predikci pro každý řádek tabulky data_predikce.
 data_predikce$odhad_spolecny_m <-
   predict(
     object = mod_spolecny,
@@ -389,7 +428,7 @@ vec_radky_menziesii <- data_predikce$druh_stromu == "Pseudotsuga menziesii"
 
 # Nápověda 1:
 # Stejný postup, jiný model: graf se liší jen tím, kterou odhadnutou přímku
-# zakreslíte. Co se ve výpočtu odhadů změní, když změníte model?
+# zakreslíte. Co se ve výpočtu predikcí změní, když změníte model?
 #
 # Nápověda 2:
 # V predict() změňte jen object, newdata = data_predikce ponechte. V kopiích
@@ -397,7 +436,7 @@ vec_radky_menziesii <- data_predikce$druh_stromu == "Pseudotsuga menziesii"
 # x = ... ani výběr řádků v hranatých závorkách neměňte.
 #
 # Očekávaný výsledek:
-# Každý nový sloupec obsahuje 120 odhadů. U společné přímky se přímky
+# Každý nový sloupec obsahuje 120 predikcí. U společné přímky se přímky
 # všech tří druhů překrývají. Přímky posunu mezi druhy jsou rovnoběžné.
 # Přímky modelu Různé sklony mají různé sklony.
 #
@@ -413,11 +452,19 @@ vec_radky_menziesii <- data_predikce$druh_stromu == "Pseudotsuga menziesii"
 # - celkový součet čtverců (anglicky total sum of squares, SS_total):
 #   jak moc se výšky liší od své průměrné hodnoty. Pro každý strom
 #   spočítáme rozdíl jeho výšky od průměru, umocníme ho na druhou a vše
-#   sečteme.
+#   sečteme. V ukázce ho uložíme jako sst_vyska.
 # - součet čtverců residuí (anglicky residual sum of squares, RSS): jak
 #   moc se výšky liší od odhadnutých hodnot. Sečteme druhé mocniny residuí.
 # R² = 1 − RSS/SS_total. Tento vzorec platí pro modely s interceptem, tedy pro
-# všechny naše modely.
+# všechny naše modely. R² = 0 znamená, že model nezachytil víc než jediný
+# průměr (RSS se rovná SS_total). R² = 1 by znamenalo, že všechny body leží
+# přesně na odhadnutých hodnotách modelu (RSS = 0).
+#
+# Když jeden model vznikne z druhého přidáním členu (prediktoru nebo
+# interakce), říkáme, že jsou vnořené. Složitější z nich umí zopakovat
+# jednodušší, a proto na stejných datech nemá větší RSS ani menší R².
+# Průměry druhů a společná přímka vnořené nejsou: každý z nich obsahuje
+# prediktor, který druhý nemá.
 #
 # Ukázka pro společnou přímku:
 vec_rozdily_od_prumeru <-
@@ -427,9 +474,17 @@ sst_vyska <-
 rss_spolecny <-
   sum(residuals(object = mod_spolecny)^2)
 r2_spolecny <- 1 - rss_spolecny / sst_vyska
-# summary() vrací souhrn modelu; $r.squared z něj vybere R².
 # all.equal() porovná dvě čísla a přehlédne nepatrné rozdíly vzniklé
 # zaokrouhlováním v počítači. Pokud se čísla shodují, vrátí TRUE.
+#
+# Celkový součet čtverců je právě RSS nulového modelu: jediný průměr
+# odhadne každému stromu průměrnou výšku. deviance() vrací RSS modelu.
+all.equal(
+  target = sst_vyska,
+  current = deviance(object = mod_nulovy)
+)
+# summary() vrací souhrn modelu. Ve výpisu summary() najdete R² v řádku
+# Multiple R-squared; $r.squared ho ze souhrnu vybere přímo.
 all.equal(
   target = r2_spolecny,
   current = summary(object = mod_spolecny)$r.squared
@@ -440,49 +495,54 @@ all.equal(
 #----------------------------------------#
 
 # Zadání:
-# 1. Podle ukázky spočítejte RSS a R² pro mod_aditivni a mod_interakce.
-#    Celkový součet čtverců znovu nepočítejte: všechny modely mají
-#    stejnou odezvu i stejné stromy, takže sst_vyska platí pro všechny.
-#    Výsledky uložte jako
-#    rss_aditivni, r2_aditivni, rss_interakce a r2_interakce.
+# 1. Podle ukázky spočítejte RSS a R² pro mod_aditivni. Celkový součet
+#    čtverců znovu nepočítejte: všechny modely mají stejnou odezvu
+#    i stejné stromy, takže sst_vyska platí pro všechny. Výsledky uložte
+#    jako rss_aditivni a r2_aditivni.
 # 2. Pomocí all.equal() ověřte, že vaše R² odpovídá hodnotě ze summary().
-# 3. Porovnejte RSS a R² všech tří modelů a do komentáře zapište, jak se
-#    mění od společné přímky k různým sklonům.
+# 3. Pro mod_nulovy, mod_druh a mod_interakce vypište R² rovnou ze
+#    summary().
+# 4. Porovnejte R² všech pěti modelů a do komentáře zapište, jak se R²
+#    mění, když do modelu přidáte průměr kmene, druh nebo interakci.
 
 # Vaše řešení:
 
 
 # Nápověda 1:
-# Složitější model obsahuje jednodušší jako zvláštní případ. Na stejných
-# datech proto nemůže mít větší RSS.
+# Seřaďte modely do řad, ve kterých každý další model vznikne přidáním
+# jednoho členu, a sledujte R² v každé řadě. Které dvojice modelů vnořené
+# nejsou?
 #
 # Nápověda 2:
 # Zkopírujte řádky s rss_spolecny a r2_spolecny a změňte v nich model
 # a názvy objektů. Dejte pozor na pořadí: nejdřív umocněte každé residuum,
-# potom sčítejte.
+# potom sčítejte. Pro ostatní modely použijte summary(object = ...)$r.squared.
 #
 # Očekávaný výsledek:
-# Celkový součet čtverců je přibližně 8084,56. R² společné přímky je
-# 0,768, posunu mezi druhy asi 0,793 a různých sklonů asi 0,797.
-# Od společné přímky přes posun mezi druhy k různým sklonům RSS klesá
-# a R² roste. Kontroly all.equal() vrátí TRUE.
+# Celkový součet čtverců je přibližně 8084,56. R² jediného průměru je 0,
+# společné přímky 0,768, průměrů druhů asi 0,051, posunu mezi druhy asi
+# 0,793 a různých sklonů asi 0,797. Přidání průměru kmene, druhu nebo
+# interakce R² nikdy nesníží. Kontroly all.equal() vrátí TRUE.
 #
 # Interpretace:
-# R² po přidání interakce vzrostlo. Proč to samo o sobě neznamená, že
-# jsou různé sklony lepší model? Co R² neříká o příčinách vztahu ani o tom,
-# jak by model fungoval na jiných datech?
+# Průměry druhů mají víc koeficientů než společná přímka, a přesto nižší
+# R². Proč to neodporuje tomu, že R² po přidání členu neklesne? A proč
+# vyšší R² různých sklonů samo o sobě neznamená, že jde o lepší model?
 
 #--------------------------------------------------#
 ## Vyváží zlepšení další koeficienty? -----
 #--------------------------------------------------#
-# Když do modelu přidáme další koeficienty, obyčejné R² nikdy neklesne.
+# Když do modelu přidáme další člen, obyčejné R² nikdy neklesne.
 # Adjustované R² proto každý další koeficient penalizuje:
 #
 #   adjustované R² = 1 − (1 − R²) × (n − 1)/(n − k)
 #
-# n je počet pozorování (stromů) a k počet regresních koeficientů včetně
-# interceptu. Funkcí coef() získáme koeficienty modelu a funkcí length()
-# je spočítáme.
+# (1 − R²) je nezachycený podíl variability a zlomek (n − 1)/(n − k) je
+# úprava za počet pozorování a koeficientů. n je počet pozorování (stromů)
+# a k počet regresních koeficientů včetně interceptu. Funkcí coef()
+# získáme koeficienty modelu a funkcí length() je spočítáme. Nulový model
+# má k = 1, zlomek je tedy roven 1 a adjustované R² je stejně jako R² rovno
+# nule.
 #
 # Ukázka pro společnou přímku:
 n_stromy <-
@@ -502,13 +562,14 @@ all.equal(
 #----------------------------------------#
 
 # Zadání:
-# 1. Zjistěte počet koeficientů k u mod_aditivni a mod_interakce.
-# 2. Vypište jejich adjustované R² ze summary().
+# 1. Zjistěte počet koeficientů k u mod_druh, mod_aditivni a mod_interakce.
+# 2. Vypište jejich adjustované R² ze summary() a vypište také
+#    r2_adj_spolecny z ukázky.
 # 3. Pro mod_aditivni spočítejte adjustované R² také podle vzorce z ukázky
 #    a pomocí all.equal() ověřte shodu.
-# 4. Porovnejte obyčejné a adjustované R² všech tří modelů, včetně
-#    mod_spolecny. Do komentáře zapište, který model má nejvyšší obyčejné
-#    a který nejvyšší adjustované R².
+# 4. Porovnejte obyčejné a adjustované R² všech pěti modelů. Do komentáře
+#    zapište, který model má nejvyšší obyčejné a který nejvyšší
+#    adjustované R².
 
 # Vaše řešení:
 
@@ -522,37 +583,49 @@ all.equal(
 # $adj.r.squared. Ve vzorci změňte R² a k; n zůstává stejné (n_stromy).
 #
 # Očekávaný výsledek:
-# Modely mají 2, 4 a 6 koeficientů. Adjustované R² je nejvyšší
+# Průměry druhů mají 3 koeficienty, posun mezi druhy 4 a různé sklony 6
+# (jediný průměr 1, společná přímka 2). Adjustované R² je nejvyšší
 # u posunu mezi druhy (0,782), i když obyčejné R² je nejvyšší u různých
-# sklonů.
+# sklonů. Průměry druhů mají R² asi 0,051, ale adjustované R² jen asi
+# 0,020.
 #
 # Interpretace:
 # Adjustované R² po přidání interakce kleslo. Co to říká o přínosu dvou
-# dalších sklonů?
+# dalších sklonů? A co říká nízké adjustované R² průměrů druhů o druhu
+# stromu bez průměru kmene?
 
 #--------------------------------------------------#
 ## Co porovnává AIC? -----
 #--------------------------------------------------#
 # AIC (Akaikeho informační kritérium) také vyvažuje, jak dobře model
-# vystihuje data a jak je složitý. Menší AIC znamená silnější podporu
-# modelu ve srovnání s ostatními kandidáty na stejných datech. Samotná
-# hodnota AIC není procento ani důkaz, že je model správný; smysl mají
-# jen rozdíly mezi modely. AIC přitom nepočítá s k z předchozí části, ale
-# se všemi parametry modelu; jeho hodnotu proto vždy získejte funkcí AIC().
+# vystihuje data a jak je složitý, ale jinou cestou než adjustované R²:
+# nevychází z podílu zachycené variability, a proto nemá stupnici od 0
+# do 1. Menší AIC znamená silnější podporu modelu ve srovnání s ostatními
+# kandidáty na stejných datech. Samotná hodnota AIC není procento ani
+# důkaz, že je model správný; smysl mají jen rozdíly mezi modely. AIC
+# vždy získejte funkcí AIC(); hodnotu k z předchozí části do něj
+# nedosazujete.
 AIC(object = mod_spolecny)
-# Výsledky všech tří modelů shromáždíme do jedné tabulky. Kostra níže
-# vytvoří tabulku se třemi řádky, jeden řádek pro každý model. Místo
-# rep(NA_real_, times = 3) doplníte tři skutečné hodnoty ve stejném pořadí
+# Výsledky všech pěti modelů shromáždíme do jedné tabulky. Kostra níže
+# vytvoří tabulku s pěti řádky, jeden řádek pro každý model. Počty stromů n
+# z U02 a počty koeficientů k z U05 už jsou vyplněné. Místo
+# rep(NA_real_, times = 5) doplníte pět skutečných hodnot ve stejném pořadí
 # modelů jako ve sloupci model. (rep() opakuje hodnotu a NA_real_ znamená
-# chybějící číslo, takže kostra je zatím prázdná.)
+# chybějící číslo, takže tyto sloupce jsou zatím prázdné.)
 # data_porovnani <-
 #   data.frame(
-#     model = c("Společná přímka", "Posun mezi druhy", "Různé sklony"),
-#     n = rep(NA_real_, times = 3),
-#     k = rep(NA_real_, times = 3),
-#     r2 = rep(NA_real_, times = 3),
-#     r2_adj = rep(NA_real_, times = 3),
-#     aic = rep(NA_real_, times = 3)
+#     model = c(
+#       "Jediný průměr",
+#       "Společná přímka",
+#       "Průměry druhů",
+#       "Posun mezi druhy",
+#       "Různé sklony"
+#     ),
+#     n = c(63, 63, 63, 63, 63),
+#     k = c(1, 2, 3, 4, 6),
+#     r2 = rep(NA_real_, times = 5),
+#     r2_adj = rep(NA_real_, times = 5),
+#     aic = rep(NA_real_, times = 5)
 #   )
 # ΔAIC (delta AIC) je rozdíl mezi AIC modelu a nejmenším AIC v tabulce.
 # Nejlépe podporovaný model v tabulce má tedy ΔAIC = 0. min() vrátí
@@ -564,12 +637,11 @@ AIC(object = mod_spolecny)
 #----------------------------------------#
 
 # Zadání:
-# 1. Zkopírujte kostru, odstraňte # a místo NA doplňte n, k, R²,
-#    adjustované R² a AIC pro mod_spolecny, mod_aditivni a mod_interakce.
-#    Výsledek uložte jako data_porovnani.
+# 1. Zkopírujte kostru, odstraňte # a místo NA doplňte R², adjustované R²
+#    a AIC pěti modelů: mod_nulovy, mod_spolecny, mod_druh, mod_aditivni
+#    a mod_interakce. Výsledek uložte jako data_porovnani.
 # 2. Přidejte sloupec delta_aic: od každé hodnoty aic odečtěte nejmenší aic.
-# 3. Zkontrolujte, že všechny modely použily 63 stromů a že v tabulce
-#    nechybí žádná hodnota.
+# 3. Zkontrolujte, že v tabulce nechybí žádná hodnota.
 # 4. Pro každou metriku zapište do komentáře, který model vychází nejlépe.
 #    Vysvětlete, proč tři metriky nejsou tři nezávislé „hlasy“ o tom,
 #    který model je pravdivý.
@@ -582,14 +654,17 @@ AIC(object = mod_spolecny)
 # jen z modelů, které jsou v této tabulce.
 #
 # Nápověda 2:
-# Každý sloupec doplňte vektorem c() se třemi hodnotami. Použijte funkce
-# z U02, U04 a U05 a funkci AIC(). Nový sloupec vytvoříte zápisem
+# Každý sloupec doplňte vektorem c() s pěti hodnotami. Použijte
+# summary(object = ...)$r.squared, summary(object = ...)$adj.r.squared
+# a AIC(object = ...). Nový sloupec vytvoříte zápisem
 # data_porovnani$delta_aic <- ...
 #
 # Očekávaný výsledek:
-# Tabulka má 3 řádky a 7 sloupců bez chybějících hodnot. Různé sklony
-# mají nejvyšší R². Posun mezi druhy má nejvyšší adjustované R² i nejnižší
-# AIC, jeho ΔAIC je tedy 0.
+# Tabulka má 5 řádků a 7 sloupců bez chybějících hodnot. Různé sklony
+# mají nejvyšší R² (0,797). Posun mezi druhy má nejvyšší adjustované R²
+# (0,782) i nejnižší AIC (asi 395,4), jeho ΔAIC je tedy 0. Různé sklony
+# mají ΔAIC asi 2,8 a společná přímka asi 3,2. Oba modely bez průměru
+# kmene mají ΔAIC přes 93 a zaostávají podle všech tří měr.
 #
 # Interpretace:
 # Proč by porovnání AIC ztratilo smysl, kdyby jeden model měl jinou odezvu
@@ -603,9 +678,10 @@ AIC(object = mod_spolecny)
 # Neříká, zda dobře vystihuje tvar vztahu. To ověříme diagnostickými grafy.
 #
 # Graf residuí proti odhadnutým hodnotám: pokud model vztah vystihuje,
-# body jsou kolem nulové čáry rozptýlené bez zřetelného vzoru. Kostru
-# zkopírujte do řešení, odstraňte # a spusťte ji až po vytvoření
-# mod_aditivni v U02:
+# body jsou kolem nulové čáry rozptýlené bez zřetelného vzoru. Pokud
+# residua tvoří oblouk, jde o nelinearitu: přímka nevystihuje zakřivený
+# tvar vztahu. Kostru zkopírujte do řešení, odstraňte # a spusťte ji až
+# po vytvoření mod_aditivni v U02:
 # plot(
 #   x = fitted(object = mod_aditivni),
 #   y = residuals(object = mod_aditivni),
@@ -615,13 +691,21 @@ AIC(object = mod_spolecny)
 #   ylab = "Residuum (m)"
 # )
 # abline(h = 0, lty = 2)
+# Histogram residuí ukazuje jejich rozdělení stejně jako v minulé lekci.
+# Pokud model sedí, má zhruba tvar jednoho souměrného zvonu kolem nuly:
+# hist(
+#   x = residuals(object = mod_aditivni),
+#   main = "Histogram residuí",
+#   xlab = "Residuum (m)",
+#   ylab = "Počet stromů"
+# )
 # Q–Q graf porovnává residua s normálním rozdělením. Pokud jsou residua
 # přibližně normální, body leží blízko přímky. qqnorm(y = ...) nakreslí
 # body, qqline(y = ...) přímku.
 #
-# Cookova vzdálenost měří, jak moc by se změnily odhadnuté hodnoty,
-# kdybychom jeden strom vynechali. cooks.distance(model = ...) ji vrátí
-# pro každý strom.
+# Cookovu vzdálenost znáte z minulých lekcí: měří, jak moc by se změnily
+# odhadnuté hodnoty, kdybychom jeden strom vynechali.
+# cooks.distance(model = ...) ji vrátí pro každý strom.
 # V grafu ji zobrazíme svislými úsečkami (plot() s type = "h");
 # seq_along() vytvoří pořadová čísla stromů 1, 2, 3, ... pro osu x.
 # Přerušovaná čára ve výšce 4/n je jen orientační: stromy nad ní stojí
@@ -653,13 +737,14 @@ AIC(object = mod_spolecny)
 #----------------------------------------#
 
 # Zadání:
-# Pracujte s mod_aditivni.
+# Pracujte s mod_aditivni, modelem s nejnižším AIC z U06.
 # 1. Nakreslete graf residuí proti odhadnutým hodnotám podle kostry výše.
-# 2. Nakreslete Q–Q graf residuí s přímkou.
-# 3. Cookovy vzdálenosti uložte jako vec_cook a nakreslete jejich graf
+# 2. Nakreslete histogram residuí.
+# 3. Nakreslete Q–Q graf residuí s přímkou.
+# 4. Cookovy vzdálenosti uložte jako vec_cook a nakreslete jejich graf
 #    s čarou 4/n.
-# 4. Spočítejte, kolik stromů leží nad čarou 4/n.
-# 5. U každého grafu napište do komentáře, co ukazuje a co z něj naopak
+# 5. Spočítejte, kolik stromů leží nad čarou 4/n.
+# 6. U každého grafu napište do komentáře, co ukazuje a co z něj naopak
 #    poznat nelze.
 
 # Vaše řešení:
@@ -676,18 +761,34 @@ AIC(object = mod_spolecny)
 # vec_cook > 4 / nobs(object = mod_aditivni); každé TRUE se počítá jako 1.
 #
 # Očekávaný výsledek:
-# Residua tvoří oblouk: uprostřed rozsahu odhadů jsou spíše kladná,
-# na okrajích spíše záporná. Body v Q–Q grafu se od přímky mírně
-# odchylují. Nad čarou 4/n leží 4 stromy; ty si zaslouží prohlédnout,
-# ne automaticky smazat.
+# Residua tvoří oblouk (nelinearita): uprostřed rozsahu odhadnutých výšek
+# jsou spíše kladná, na okrajích spíše záporná. Histogram nemá tvar
+# jednoho souměrného zvonu: má spíše dva vrcholy (kolem −5 a +3 m),
+# residua sahají přibližně od −11 do +8 m a delší chvost mají záporné
+# hodnoty. Body v Q–Q grafu se od přímky mírně odchylují. Nad čarou 4/n
+# leží 4 stromy; ty si zaslouží prohlédnout, ne automaticky smazat.
 #
 # Interpretace:
-# Jak může mít model nejlepší AIC ze tří kandidátů, a přesto špatně
+# Jak může mít model nejlepší AIC z pěti kandidátů, a přesto špatně
 # vystihovat tvar vztahu?
 
 #--------------------------------------------------#
 ## Který model pro výšku obhájíte? -----
 #--------------------------------------------------#
+# Tabulka data_porovnani odpovídá i na otázku, které prediktory model
+# potřebuje. Stačí porovnat dvojice kandidátů, které se liší jen jedním
+# prediktorem nebo členem:
+# - průměr kmene: jediný průměr a společná přímka, průměry druhů a posun
+#   mezi druhy;
+# - druh stromu: jediný průměr a průměry druhů, společná přímka a posun
+#   mezi druhy;
+# - interakce: posun mezi druhy a různé sklony.
+# Když AIC po přidání prediktoru klesne, data jeho přidání podporují.
+# Přínos prediktoru přitom může záviset na tom, které další prediktory
+# model obsahuje. Bez průměru kmene například zůstávají v residuích velké
+# rozdíly mezi tenkými a tlustými stromy téhož druhu a rozdíl mezi druhy
+# se v nich ztratí. Kandidáty jsme proto sestavili předem z biologické
+# otázky a porovnáváme celé modely, ne prediktory vytržené z modelu.
 
 #----------------------------------------#
 ### Úloha | L09-U08 -----
@@ -696,12 +797,18 @@ AIC(object = mod_spolecny)
 # Zadání:
 # Vraťte se k biologické otázce z U01 a do komentáře napište krátký závěr
 # o několika větách. Uveďte v něm:
-# - který ze tří kandidátních modelů má nejsilnější podporu,
+# - který z pěti kandidátních modelů má nejsilnější podporu,
+# - které prediktory model potřebuje: pro průměr kmene, druh stromu
+#   a interakci porovnejte AIC dvojic modelů z data_porovnani podle
+#   výčtu nad úlohou,
 # - proč: opřete se alespoň o dva druhy důkazů, například srovnávací
 #   tabulku, grafy přímek nebo diagnostické grafy,
 # - jaký biologický předpoklad vybraný model obsahuje,
 # - jaká omezení váš závěr má.
-# Výslovně uveďte, že model vybíráte jen z těchto tří kandidátů.
+# Výslovně uveďte, že model vybíráte jen z těchto pěti kandidátů.
+#
+# Intervaly spolehlivosti koeficientů ani pásy spolehlivosti kolem přímek
+# zde nepoužíváme: dnes modely porovnáváme, ne vykládáme jejich koeficienty.
 
 # Vaše řešení:
 
@@ -712,12 +819,17 @@ AIC(object = mod_spolecny)
 #
 # Nápověda 2:
 # Porovnejte, o kolik interakce zvýšila R², s tím, co se stalo
-# s adjustovaným R² a AIC. Jako omezení můžete uvést oblouk v residuích,
-# omezený výběr nebo to, že jde o pozorovací data, nikoli o experiment.
+# s adjustovaným R² a AIC. U druhu stromu porovnejte obě dvojice, bez
+# průměru kmene i s ním. Jako omezení můžete uvést oblouk v residuích
+# (nelinearitu), omezený výběr, předpoklad nezávislých stromů nebo to,
+# že jde o pozorovací data, nikoli o experiment.
 #
 # Očekávaný výsledek:
-# Závěr propojí čísla, biologickou otázku a diagnostiku. Vybraný model
-# neoznačí za obecně správný a pojmenuje konkrétní omezení.
+# Závěr propojí čísla, biologickou otázku a diagnostiku. Průměr kmene
+# snižuje AIC asi o 90 bez druhu a asi o 94 s druhem. Druh stromu sám AIC
+# nesníží (zvýší ho asi o 0,7), spolu s průměrem kmene ho ale sníží asi
+# o 3,2. Interakce AIC zvýší asi o 2,8. Vybraný model neoznačí za obecně
+# správný a pojmenuje konkrétní omezení.
 #
 # Interpretace:
 # Co byste potřebovali, abyste mohli tvrdit něco o modelech, které v této
@@ -771,6 +883,16 @@ AIC(object = mod_spolecny)
 # Přinesl rozepsaný vzorec novou biologickou představu, nebo jen jiný
 # zápis té stejné?
 
+# Ukázka pro N02: kopie dat, ve které je referenčním druhem Pseudotsuga
+# menziesii. relevel() změní pořadí úrovní faktoru tak, aby zadaný druh
+# byl první. Kód spusťte beze změn; data_stromy se nezmění.
+data_reference <- data_stromy
+data_reference$druh_stromu <-
+  relevel(
+    x = data_reference$druh_stromu,
+    ref = "Pseudotsuga menziesii"
+  )
+
 #----------------------------------------#
 ### Úloha navíc | L09-N02 -----
 #----------------------------------------#
@@ -778,20 +900,12 @@ AIC(object = mod_spolecny)
 # Zadání:
 # Koeficienty druhů vyjadřují rozdíl oproti referenčnímu druhu. Zatím je
 # referenční druh Pinus monticola, první úroveň faktoru. Zjistěte, co se
-# stane, když referenci změníte.
-# 1. Spusťte následující kód (z každého řádku odstraňte jeden úvodní #).
-#    Vytvoří kopii dat, ve které je referenčním druhem Pseudotsuga
-#    menziesii; relevel() změní pořadí úrovní faktoru.
-# data_reference <- data_stromy
-# data_reference$druh_stromu <-
-#   relevel(
-#     x = data_reference$druh_stromu,
-#     ref = "Pseudotsuga menziesii"
-#   )
-# 2. Na data_reference vytvořte model posunu mezi druhy mod_reference se
+# stane, když referenci změníte. Použijte data_reference z ukázky nad
+# úlohou.
+# 1. Na data_reference vytvořte model posunu mezi druhy mod_reference se
 #    stejným vzorcem jako mod_aditivni.
-# 3. Porovnejte coef() obou modelů.
-# 4. Pomocí all.equal() porovnejte jejich predikce pro data_predikce
+# 2. Porovnejte coef() obou modelů.
+# 3. Pomocí all.equal() porovnejte jejich predikce pro data_predikce
 #    (predict()), R², adjustované R² a AIC.
 #
 # Pozor: v data_reference mají úrovně faktoru jiné pořadí, takže
@@ -808,8 +922,8 @@ AIC(object = mod_spolecny)
 # Koeficienty pomocí all.equal() neporovnávejte: mají jiné názvy i význam.
 #
 # Očekávaný výsledek:
-# Koeficienty se liší, protože popisují rozdíly vůči jinému druhu. Odhady,
-# R², adjustované R² i AIC jsou stejné.
+# Koeficienty se liší, protože popisují rozdíly vůči jinému druhu.
+# Predikce, R², adjustované R² i AIC jsou stejné.
 #
 # Interpretace:
 # Ke kterému druhu se teď vztahuje intercept? Vůči kterému druhu se měří
@@ -820,10 +934,12 @@ AIC(object = mod_spolecny)
 #----------------------------------------#
 
 # Zadání:
-# 1. Vypište coef() pro mod_spolecny, mod_aditivni a mod_interakce.
+# 1. Vypište coef() pro všech pět kandidátních modelů.
 # 2. U každého koeficientu napište, co biologicky znamená. Vybírejte z:
-#    výška stromu při nulovém průměru (intercept), sklon, posun druhu oproti
-#    referenčnímu druhu, změna sklonu druhu oproti referenčnímu druhu.
+#    průměrná výška (intercept modelu bez průměru kmene), výška stromu při
+#    nulovém průměru (intercept modelu s průměrem kmene), sklon, posun druhu
+#    oproti referenčnímu druhu, změna sklonu druhu oproti referenčnímu
+#    druhu.
 # 3. Vysvětlete, proč pro tři druhy stačí dva koeficienty druhu.
 
 # Vaše řešení:
@@ -839,32 +955,35 @@ AIC(object = mod_spolecny)
 # koeficient.
 #
 # Očekávaný výsledek:
-# Modely mají 2, 4 a 6 koeficientů. Intercept je odhad výšky stromu
-# s průměrem kmene 0 cm; v modelech s druhem platí pro referenční druh
-# Pinus monticola. Takový strom v datech není, proto intercept nemá přímý
-# biologický význam.
+# Modely mají 1, 2, 3, 4 a 6 koeficientů. U jediného průměru je intercept
+# průměrná výška všech stromů (asi 26,0 m), u průměrů druhů průměrná výška
+# referenčního druhu Pinus monticola (asi 29,6 m). V modelech s průměrem
+# kmene je intercept odhad výšky stromu s průměrem kmene 0 cm; v modelech
+# s druhem platí pro Pinus monticola. Takový strom v datech není, proto
+# tento intercept nemá přímý biologický význam.
 #
 # Interpretace:
 # Při jakém průměru kmene platí rozdíl výšek, který udává koeficient druhu
 # v modelu Různé sklony?
+
+# Ukázka pro N04: tabulka se šesti řádky, tři druhy při průměrech kmene
+# 30 a 60 cm. Kód spusťte beze změn.
+data_dva_prumery <-
+  expand.grid(
+    prumer_kmene_cm = c(30, 60),
+    druh_stromu = levels(x = data_stromy$druh_stromu)
+  )
 
 #----------------------------------------#
 ### Úloha navíc | L09-N04 -----
 #----------------------------------------#
 
 # Zadání:
-# Porovnejte, jak se odhadovaná výška druhů liší u tenčích a tlustších
-# stromů.
-# 1. Spusťte následující kód (z každého řádku odstraňte jeden úvodní #).
-#    Vytvoří tabulku se šesti řádky: tři druhy při průměrech 30 a 60 cm.
-# data_dva_prumery <-
-#   expand.grid(
-#     prumer_kmene_cm = c(30, 60),
-#     druh_stromu = levels(x = data_stromy$druh_stromu)
-#   )
-# 2. Pomocí predict() přidejte do tabulky dva sloupce s predikcemi výšky:
+# Porovnejte, jak se predikovaná výška druhů liší u tenčích a tlustších
+# stromů. Použijte data_dva_prumery z ukázky nad úlohou.
+# 1. Pomocí predict() přidejte do tabulky dva sloupce s predikcemi výšky:
 #    odhad_aditivni_m z mod_aditivni a odhad_interakce_m z mod_interakce.
-# 3. Pro každý model a oba průměry spočítejte rozdíl odhadované výšky
+# 2. Pro každý model a oba průměry spočítejte rozdíl predikované výšky
 #    Pseudotsuga menziesii minus Pinus monticola.
 
 # Vaše řešení:
@@ -911,11 +1030,12 @@ AIC(object = mod_spolecny)
 # Nápověda 2:
 # Každý sloupec kopie přepište zvlášť, například
 # data_zaokrouhlena$r2 <- round(...). Pro AIC použijte digits = 0.
-# Zaměřte se na adjustované R² obou modelů s druhem a na AIC společné
-# přímky a různých sklonů.
+# Zaměřte se na adjustované R² posunu mezi druhy a různých sklonů a na AIC
+# společné přímky a různých sklonů.
 #
 # Očekávaný výsledek:
-# Adjustované R² obou modelů s druhem se po zaokrouhlení shoduje (0,78).
+# Adjustované R² posunu mezi druhy a různých sklonů se po zaokrouhlení
+# shoduje (0,78).
 # AIC společné přímky a různých sklonů se naopak liší o 1, ačkoli
 # skutečný rozdíl je asi 0,37. Zaokrouhlení tedy rozdíly skrývá i zvětšuje.
 # Pro výpočty i rozhodování proto používejte nezaokrouhlené hodnoty.
@@ -957,9 +1077,9 @@ AIC(object = mod_spolecny)
 #----------------------------------------#
 
 # Zadání:
-# RSS lze získat dvěma způsoby. Funkce deviance(object = ...) vrací
-# u modelů z lm() právě RSS.
-# 1. Pro mod_aditivni spočítejte RSS jako součet druhých mocnin residuí.
+# RSS lze získat dvěma způsoby. Funkce deviance(object = ...), kterou
+# znáte z ukázky před U04, vrací u modelů z lm() právě RSS.
+# 1. Pro mod_interakce spočítejte RSS jako součet druhých mocnin residuí.
 # 2. Pomocí all.equal() ověřte, že stejnou hodnotu vrací deviance().
 # 3. Z RSS a sst_vyska spočítejte R² a ověřte ho podle summary().
 
@@ -974,10 +1094,11 @@ AIC(object = mod_spolecny)
 # v nich model. deviance() zavolejte se stejným modelem.
 #
 # Očekávaný výsledek:
-# Obě hodnoty RSS se shodují. R² je stejné jako v U04 (přibližně 0,793).
+# Obě hodnoty RSS se shodují (přibližně 1643,7). R² je stejné jako v U04
+# (přibližně 0,797).
 #
 # Interpretace:
-# Proč musí mít všechny tři modely stejný celkový součet čtverců, abyste
+# Proč musí mít všechny modely stejný celkový součet čtverců, abyste
 # mohli jejich R² porovnat?
 
 #----------------------------------------#
@@ -986,9 +1107,9 @@ AIC(object = mod_spolecny)
 
 # Zadání:
 # Vyzkoušejte, jak ΔAIC závisí na tom, které modely porovnáváte.
-# 1. Z data_porovnani vytvořte data_dva_kandidati bez prostředního řádku,
-#    tedy bez posunu mezi druhy.
-# 2. Znovu spočítejte delta_aic, tentokrát jen z AIC zbylých dvou modelů.
+# 1. Z data_porovnani vytvořte data_bez_posunu bez řádku modelu Posun mezi
+#    druhy.
+# 2. Znovu spočítejte delta_aic, tentokrát jen z AIC zbylých čtyř modelů.
 
 # Vaše řešení:
 
@@ -998,12 +1119,14 @@ AIC(object = mod_spolecny)
 # v tabulce.
 #
 # Nápověda 2:
-# Řádky vyberte jako data_porovnani[c(1, 3), ]. Od sloupce aic nové tabulky
-# odečtěte jeho nové minimum, ne minimum původní tabulky se třemi modely.
+# Řádky vyberte podmínkou podle jména modelu:
+# data_porovnani[data_porovnani$model != "Posun mezi druhy", ]. Operátor !=
+# znamená „není rovno“. Od sloupce aic nové tabulky odečtěte jeho nové
+# minimum, ne minimum původní tabulky s pěti modely.
 #
 # Očekávaný výsledek:
 # Různé sklony mají nyní ΔAIC = 0 a společná přímka ΔAIC přibližně
-# 0,374. Samotné hodnoty AIC obou modelů se nezměnily.
+# 0,374. Samotné hodnoty AIC zbylých modelů se nezměnily.
 #
 # Interpretace:
 # Proč musí věta „model má nejnižší AIC“ vždy říct, ze kterých modelů?
@@ -1012,34 +1135,36 @@ AIC(object = mod_spolecny)
 ## Odhalování neplatných srovnání -----
 #--------------------------------------------------#
 
+# Ukázka pro N09: dvě kopie dat. V data_chybejici je uměle smazaný druh
+# prvního stromu; v původním CSV žádná hodnota nechybí. data_uplne
+# obsahuje jen řádky, ve kterých nechybí výška, průměr ani druh;
+# complete.cases() označí řádky bez NA ve vybraných sloupcích. Kód
+# spusťte beze změn; data_stromy se nezmění.
+data_chybejici <- data_stromy
+data_chybejici$druh_stromu[1] <- NA
+data_uplne <- data_chybejici[
+  complete.cases(
+    data_chybejici[c("vyska_stromu_m", "prumer_kmene_cm", "druh_stromu")]
+  ),
+]
+
 #----------------------------------------#
 ### Úloha navíc | L09-N09 -----
 #----------------------------------------#
 
 # Zadání:
 # Modely lze porovnávat jen tehdy, když používají stejné stromy. Zjistěte,
-# co se stane, když jedna hodnota chybí.
-# 1. Spusťte následující kód (z každého řádku odstraňte jeden úvodní #).
-#    V kopii dat uměle smaže druh prvního stromu; v původním CSV žádná
-#    hodnota nechybí.
-# data_chybejici <- data_stromy
-# data_chybejici$druh_stromu[1] <- NA
-# 2. Na data_chybejici vytvořte všechny tři výškové modely pod novými
+# co se stane, když jedna hodnota chybí. Použijte data_chybejici
+# a data_uplne z ukázky nad úlohou.
+# 1. Na data_chybejici vytvořte všech pět výškových modelů pod novými
 #    názvy.
-# 3. U každého modelu zjistěte nobs() a které řádky použil. Čísla
+# 2. U každého modelu zjistěte nobs() a které řádky použil. Čísla
 #    použitých řádků vrací rownames(x = model.frame(formula = ...)),
 #    kde za formula dosadíte model.
 #    R vynechá každý řádek, ve kterém chybí hodnota potřebná pro daný
-#    vzorec. Společný model druh nepoužívá, takže řádek nevynechá.
-# 4. Opravte porovnání. Následující kód vytvoří tabulku jen z řádků, ve
-#    kterých nechybí výška, průměr ani druh; complete.cases() označí řádky
-#    bez NA ve vybraných sloupcích. Na této tabulce vytvořte všechny tři
-#    modely znovu.
-# data_uplne <- data_chybejici[
-#   complete.cases(
-#     data_chybejici[c("vyska_stromu_m", "prumer_kmene_cm", "druh_stromu")]
-#   ),
-# ]
+#    vzorec. Jediný průměr a společná přímka druh nepoužívají, takže
+#    řádek nevynechají.
+# 3. Opravte porovnání: na data_uplne vytvořte všech pět modelů znovu.
 
 # Vaše řešení:
 
@@ -1050,30 +1175,36 @@ AIC(object = mod_spolecny)
 #
 # Nápověda 2:
 # Čísla řádků opravených modelů porovnejte po dvojicích pomocí
-# identical(x = ..., y = ...). Nestačí porovnat jejich počet.
+# identical(x = ..., y = ...); vrátí TRUE, jen když jsou oba objekty
+# úplně stejné. Nestačí porovnat jejich počet.
 #
 # Očekávaný výsledek:
-# Na data_chybejici použije společný model 63 řádků, oba modely s druhem 62.
-# Všechny tři opravené modely použijí stejných 62 řádků. Původní data_stromy
-# zůstanou beze změny.
+# Na data_chybejici použijí jediný průměr a společná přímka 63 řádků, tři
+# modely s druhem 62. Všech pět opravených modelů použije stejných 62
+# řádků. Původní data_stromy zůstanou beze změny.
 #
 # Interpretace:
 # Co byste museli zjistit o skutečně chybějících datech, než byste je
 # vynechali?
+
+# Ukázka pro N10: dvě tabulky, každá bez jednoho stromu. Záporné číslo
+# řádek vynechá; nrow() vrací číslo posledního řádku. Kód spusťte beze
+# změn.
+data_bez_prvniho <- data_stromy[-1, ]
+data_bez_posledniho <- data_stromy[-nrow(x = data_stromy), ]
 
 #----------------------------------------#
 ### Úloha navíc | L09-N10 -----
 #----------------------------------------#
 
 # Zadání:
-# Stejný počet stromů ještě neznamená stejné stromy.
-# 1. Vytvořte dvě tabulky, každou bez jednoho stromu:
-#    data_bez_prvniho <- data_stromy[-1, ]
-#    data_bez_posledniho <- data_stromy[-nrow(x = data_stromy), ]
-# 2. Na každé vytvořte model posunu mezi druhy, každý pod jiným názvem.
-# 3. Porovnejte nobs() obou modelů a čísla použitých řádků
+# Stejný počet stromů ještě neznamená stejné stromy. Použijte
+# data_bez_prvniho a data_bez_posledniho z ukázky nad úlohou.
+# 1. Na každé tabulce vytvořte model posunu mezi druhy, každý pod jiným
+#    názvem.
+# 2. Porovnejte nobs() obou modelů a čísla použitých řádků
 #    z rownames(x = model.frame(formula = ...)).
-# 4. Rozhodněte, zda lze AIC těchto dvou modelů porovnat. Pořadí podle AIC
+# 3. Rozhodněte, zda lze AIC těchto dvou modelů porovnat. Pořadí podle AIC
 #    nesestavujte.
 
 # Vaše řešení:
@@ -1156,6 +1287,17 @@ AIC(object = mod_spolecny)
 ## Diagnostika a omezení -----
 #--------------------------------------------------#
 
+# Vzor pro N13: points() přidá bod do již nakresleného grafu, cex určuje
+# jeho velikost. Vzor zkopírujte do řešení a odstraňte #, až budete mít
+# graf a objekt index_max.
+# points(
+#   x = data_stromy$prumer_kmene_cm[index_max],
+#   y = data_stromy$vyska_stromu_m[index_max],
+#   pch = 1,
+#   cex = 2,
+#   col = "red"
+# )
+
 #----------------------------------------#
 ### Úloha navíc | L09-N13 -----
 #----------------------------------------#
@@ -1168,15 +1310,7 @@ AIC(object = mod_spolecny)
 #    největšího prvku. Výsledek uložte jako index_max.
 # 2. Vypište celý řádek tohoto stromu z data_stromy.
 # 3. Nakreslete graf výšky (osa y) proti průměru kmene (osa x) a strom
-#    v něm zvýrazněte. Použijte vzor níže; points() přidá bod do již
-#    nakresleného grafu a cex určuje jeho velikost.
-# points(
-#   x = data_stromy$prumer_kmene_cm[index_max],
-#   y = data_stromy$vyska_stromu_m[index_max],
-#   pch = 1,
-#   cex = 2,
-#   col = "red"
-# )
+#    v něm zvýrazněte podle vzoru nad úlohou.
 # 4. Stejný strom zvýrazněte i v grafu residuí proti odhadnutým hodnotám.
 
 # Vaše řešení:
@@ -1209,7 +1343,7 @@ AIC(object = mod_spolecny)
 # 1. Z mod_aditivni znovu určete pořadí stromu s největší Cookovou
 #    vzdáleností. which.max(x = ...) vrací pozici největší hodnoty.
 # 2. Vytvořte data_citlivost bez tohoto řádku.
-# 3. Na data_citlivost vytvořte všechny tři výškové modely.
+# 3. Na data_citlivost vytvořte všech pět výškových modelů.
 # 4. Pro nové modely sestavte tabulku R², adjustovaného R², AIC a ΔAIC.
 # 5. Porovnejte pořadí modelů s data_porovnani. Samotné hodnoty AIC mezi
 #    63 a 62 stromy neporovnávejte, protože jde o jiná data.
@@ -1224,15 +1358,24 @@ AIC(object = mod_spolecny)
 # Nápověda 2:
 # Řádek vynecháte záporným indexem
 # z which.max(x = cooks.distance(model = mod_aditivni)). ΔAIC počítejte
-# jen z nové trojice modelů, jako v U06.
+# jen z nové pětice modelů, jako v U06.
 #
 # Očekávaný výsledek:
-# Tři nové modely použijí stejných 62 stromů. Závěr výslovně uvede, že
+# Všech pět nových modelů použije stejných 62 stromů. Závěr výslovně uvede, že
 # se data změnila, a řekne, zda nejlépe podporovaný model zůstal stejný.
 #
 # Interpretace:
 # Co byste uvedli v závěru, kdyby se po vynechání stromu pořadí modelů
 # změnilo?
+
+# Vzor pro N15: aggregate() spočítá funkci FUN (zde průměr) pro veličinu
+# vlevo od ~ zvlášť v každé skupině vpravo od ~. Vzor zkopírujte do řešení
+# a odstraňte #, až budete mít tabulku data_residua.
+# aggregate(
+#   x = residuum_m ~ druh_stromu,
+#   data = data_residua,
+#   FUN = mean
+# )
 
 #----------------------------------------#
 ### Úloha navíc | L09-N15 -----
@@ -1241,14 +1384,7 @@ AIC(object = mod_spolecny)
 # Zadání:
 # 1. Vytvořte data_residua jako kopii data_stromy a přidejte do ní sloupec
 #    residuum_m s residui z mod_aditivni.
-# 2. Spočítejte průměrné residuum každého druhu. Použijte vzor níže;
-#    aggregate() spočítá funkci FUN (zde průměr) pro veličinu vlevo od ~
-#    zvlášť v každé skupině vpravo od ~.
-# aggregate(
-#   x = residuum_m ~ druh_stromu,
-#   data = data_residua,
-#   FUN = mean
-# )
+# 2. Spočítejte průměrné residuum každého druhu podle vzoru nad úlohou.
 # 3. Pro každý druh nakreslete samostatný graf residuí (osa y) proti
 #    průměru kmene (osa x). Řádky jednoho druhu vyberte podmínkou jako
 #    v kostře grafu před U03.
@@ -1281,13 +1417,15 @@ AIC(object = mod_spolecny)
 # Prozkoumejte, jak spolehlivé jsou predikce mimo rozsah naměřených dat.
 # 1. Podle vzoru před U03 vytvořte pomocí expand.grid() tabulku všech tří
 #    druhů při průměrech 30 a 100 cm.
-# 2. Z mod_aditivni získejte odhady střední výšky s 95% intervaly
+# 2. Z mod_aditivni získejte predikce střední výšky s 95% intervaly
 #    spolehlivosti:
 #    predict(object = ..., newdata = ..., interval = "confidence",
 #            level = 0.95)
 #    Výstup má tři sloupce: fit (predikce), lwr a upr (dolní a horní hranice).
 # 3. Pomocí range(x = ...) zjistěte nejmenší a největší naměřený průměr
-#    kmene u každého druhu.
+#    kmene u každého druhu. Průměry jednoho druhu vyberete podmínkou
+#    v hranatých závorkách, například
+#    data_stromy$prumer_kmene_cm[data_stromy$druh_stromu == "Pinus monticola"].
 
 # Vaše řešení:
 
@@ -1322,10 +1460,10 @@ AIC(object = mod_spolecny)
 # hmotnost_vetvi_kg (kg). Jedním pozorováním zůstává jeden strom.
 # 1. Nakreslete graf hmotnosti větví (osa y) proti průměru kmene (osa x)
 #    s druhy odlišenými barvou a tvarem.
-# 2. Dřív, než začnete modely porovnávat, napište biologickou otázku a tři
-#    představy o vztahu hmotnosti větví a průměru kmene (jako před U02).
-# 3. Vytvořte modely mod_vetve_spolecny, mod_vetve_aditivni
-#    a mod_vetve_interakce.
+# 2. Dřív, než začnete modely porovnávat, napište biologickou otázku a pět
+#    představ o tom, co hmotnost větví ovlivňuje (jako před U02).
+# 3. Vytvořte modely mod_vetve_nulovy, mod_vetve_spolecny, mod_vetve_druh,
+#    mod_vetve_aditivni a mod_vetve_interakce.
 
 # Vaše řešení:
 
@@ -1339,7 +1477,7 @@ AIC(object = mod_spolecny)
 # osy y a její popisek včetně jednotek.
 #
 # Očekávaný výsledek:
-# Tři různé biologické představy odpovídají třem vzorcům. Všechny modely
+# Pět různých biologických představ odpovídá pěti vzorcům. Všechny modely
 # použijí stejných 63 stromů a nepřepíšou modely výšky.
 #
 # Interpretace:
@@ -1350,7 +1488,7 @@ AIC(object = mod_spolecny)
 #----------------------------------------#
 
 # Zadání:
-# Tato úloha navazuje na N17 a používá její tři modely mod_vetve_*.
+# Tato úloha navazuje na N17 a používá jejích pět modelů mod_vetve_*.
 # 1. Sestavte jejich srovnávací tabulku s n, k, R², adjustovaným R², AIC
 #    a ΔAIC (jako v U06).
 # 2. U modelu s nejnižším AIC nakreslete graf residuí proti odhadnutým
@@ -1369,7 +1507,7 @@ AIC(object = mod_spolecny)
 # ΔAIC počítejte jen z AIC modelů hmotnosti větví.
 #
 # Očekávaný výsledek:
-# Modely mají k = 2, 4 a 6. Pořadí modelů zjistíte z nové tabulky;
+# Modely mají k = 1, 2, 3, 4 a 6. Pořadí modelů zjistíte z nové tabulky;
 # nepřebírejte závěr pro výšku. Závěr odliší pořadí modelů v této sadě
 # od toho, jak dobře vybraný model vystihuje data a jak ho ovlivňují
 # jednotlivé stromy.
@@ -1385,11 +1523,13 @@ AIC(object = mod_spolecny)
 # Zadání:
 # Samostatně projděte celý postup U01–U08 pro plochu listů stromu
 # plocha_listu_m2 (m²). Nepoužívejte objekty z N17 ani N18.
-# 1. Napište biologickou otázku a tři představy o vztahu plochy listů
-#    a průměru kmene.
-# 2. Nakreslete tento vztah s druhy odlišenými barvou a tvarem.
-# 3. Vytvořte tři modely mod_listy_*: společnou přímku, posun mezi druhy
-#    a různé sklony. Ověřte, že používají stejné stromy.
+# 1. Napište biologickou otázku a pět představ o tom, co plochu listů
+#    ovlivňuje.
+# 2. Nakreslete vztah plochy listů a průměru kmene s druhy odlišenými
+#    barvou a tvarem.
+# 3. Vytvořte pět modelů mod_listy_*: jediný průměr, společnou přímku,
+#    průměry druhů, posun mezi druhy a různé sklony. Ověřte, že používají
+#    stejné stromy.
 # 4. Sestavte srovnávací tabulku a proveďte diagnostiku.
 # 5. Napište obhajobu vybraného modelu i s jejími omezeními.
 
@@ -1405,8 +1545,8 @@ AIC(object = mod_spolecny)
 # a názvy objektů. ΔAIC počítejte jen z modelů plochy listů.
 #
 # Očekávaný výsledek:
-# Tři biologicky zdůvodněné modely, srovnávací tabulka a tři diagnostické
-# grafy. Závěr respektuje odezvu, její jednotky a omezení dat.
+# Pět biologicky zdůvodněných modelů, srovnávací tabulka a tři
+# diagnostické grafy. Závěr respektuje odezvu, její jednotky a omezení dat.
 #
 # Interpretace:
 # Která část obhajoby potřebuje grafy, i když už máte hotovou srovnávací
@@ -1447,6 +1587,47 @@ AIC(object = mod_spolecny)
 # Interpretace:
 # Které opravy mění výběr modelu a které jen sílu závěru?
 
+#--------------------------------------------------#
+## Modely bez průměru kmene -----
+#--------------------------------------------------#
+
+#----------------------------------------#
+### Úloha navíc | L09-N21 -----
+#----------------------------------------#
+
+# Zadání:
+# Nakreslete i dvě představy bez průměru kmene, jediný průměr a průměry
+# druhů, stejně jako přímky v U03.
+# 1. Přidejte do data_predikce sloupce odhad_nulovy_m z mod_nulovy
+#    a odhad_druh_m z mod_druh.
+# 2. Kostru grafu z ukázky před U03 zkopírujte dvakrát. V každé kopii
+#    přepište ve všech třech lines() v řádku y = sloupec odhad_aditivni_m
+#    na odhad_nulovy_m, resp. odhad_druh_m, a změňte název grafu v main.
+# 3. Porovnejte oba grafy s grafy z U03.
+
+# Vaše řešení:
+
+
+# Nápověda 1:
+# Model bez průměru kmene predikuje stejnou výšku pro tenký i tlustý strom.
+# Jaký tvar proto budou mít jeho čáry?
+#
+# Nápověda 2:
+# V predict() změňte jen object, newdata = data_predikce ponechte. V kopiích
+# kostry měňte jen název sloupce za data_predikce$ v řádku y = ... a text
+# v main.
+#
+# Očekávaný výsledek:
+# Obě nové čáry jsou vodorovné. U jediného průměru leží čáry všech tří
+# druhů na sobě ve výšce asi 26,0 m. U průměrů druhů má každý druh vlastní
+# vodorovnou čáru (asi 29,6 m Pinus monticola, 25,6 m Pinus ponderosa
+# a 23,3 m Pseudotsuga menziesii). Tenké stromy leží hluboko pod čarami
+# a tlusté vysoko nad nimi.
+#
+# Interpretace:
+# Kterou část vztahu modely bez průměru kmene nepopisují a jak se to
+# projeví na RSS?
+
 #----------------------------------------------------------#
 # Ohlédnutí a vlastní kontrola -----
 #----------------------------------------------------------#
@@ -1458,4 +1639,6 @@ AIC(object = mod_spolecny)
 # 4. Co ukazuje oblouk v residuích a proč ho nevyřeší to, že model má
 #    nejlepší pořadí mezi kandidáty?
 # 5. Proč velká Cookova vzdálenost sama o sobě neopravňuje strom smazat?
-# Pokud si nejste jistí, vraťte se k úlohám U02, U05–U06 a U07–U08.
+# 6. Jak z tabulky poznáte, zda model potřebuje určitý prediktor? Proč druh
+#    stromu sám AIC nesnížil, ale spolu s průměrem kmene ano?
+# Pokud si nejste jistí, vraťte se k úlohám U02 a U04–U08.

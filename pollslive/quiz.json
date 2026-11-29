@@ -9,77 +9,77 @@
   "questions": [
     {
       "id": "rozdil-pohlavi-pri-30-mm",
-      "text": "Jaký je podle modelu s interakcí rozdíl zadní šířky samec − samice při délce krunýře 30 mm?",
+      "text": "Minulá lekce, modří krabi: zadní šířku krunýře jsme modelovali délkou krunýře a pohlavím s interakcí, takže samci mají vlastní sklon. Jaký je podle modelu rozdíl zadní šířky samec − samice při délce krunýře 40 mm?",
       "options": [
         {
           "id": "koeficient-pohlavi",
-          "label": "+1,97 mm"
+          "label": "Asi +2 mm"
         },
         {
           "id": "jen-interakce",
-          "label": "−0,12 mm"
+          "label": "Asi −0,1 mm"
         },
         {
           "id": "opacne-znamenko",
-          "label": "+5,71 mm"
+          "label": "Asi +7 mm"
         },
         {
           "id": "slozeny-rozdil",
-          "label": "−1,76 mm"
+          "label": "Asi −3 mm"
         }
       ],
       "correctOptionId": "slozeny-rozdil",
-      "explanation": "Koeficient pohlavisamec platí jen při délce 0 mm. Při 30 mm k němu přičteme 30 × interakční koeficient: 1,973 + 30 × (−0,1245) = −1,76 mm. Samec má tedy při 30 mm užší zadní část krunýře.",
+      "explanation": "Koeficient pohlavisamec (1,97 mm) platí jen při délce krunýře 0 mm. Při 40 mm k němu přičteme 40 × interakční koeficient: 1,97 + 40 × (−0,12) ≈ 2 − 4,8 ≈ −3 mm (z nezaokrouhlených koeficientů −3,0 mm). Samec má tedy při 40 mm užší zadní část krunýře než samice.",
       "media": {
         "path": "assets/l08-koeficienty-interakce.png",
-        "alt": "Tabulka čtyř koeficientů modelu s interakcí délky krunýře a pohlaví modrých krabů.",
-        "provenance": "Rendered by R/render_pollslive_assets.R from the L08 interaction model zadni_sirka_mm ~ delka_krunyre_mm * pohlavi (100 blue crabs), fitted to pollslive/source/l08-krabi.csv (L08 data/krabi.csv at revision 48a02706b17ef01d16ef84ec5d962e81710d2c4a; line-ending-normalised SHA-256 b88686865d6ef17e852495ee368a5d35919be6cefe20f0f6e308104ff68701de); asset SHA-256 DC0B3B1D33B1139ED9B24175DDD5E47B17972C7B65A214DB397E1E7C739154C1, pinned in R/verify_pollslive_assets.R."
+        "alt": "Tabulka čtyř koeficientů modelu s interakcí délky krunýře a pohlaví modrých krabů, zaokrouhlených na dvě desetinná místa.",
+        "provenance": "Rendered by R/render_pollslive_assets.R from the L08 interaction model zadni_sirka_mm ~ delka_krunyre_mm * pohlavi (100 blue crabs), fitted to pollslive/source/l08-krabi.csv (L08 data/krabi.csv at revision 48a02706b17ef01d16ef84ec5d962e81710d2c4a; line-ending-normalised SHA-256 b88686865d6ef17e852495ee368a5d35919be6cefe20f0f6e308104ff68701de); coefficients rounded to 2 decimals; asset SHA-256 4F3D573EED0F9E530D2AFA74F577E6C32DC116CA7AE8D080DD5CE3E3B6E3BCE0, pinned in R/verify_pollslive_assets.R."
       }
     },
     {
       "id": "rozdil-dvou-rozdilu",
-      "text": "Jakou hodnotu má v modelu forma * pohlavi koeficient formaoranžová:pohlavisamec?",
+      "text": "Minulá lekce: délku krunýře krabů dvou barevných forem jsme modelovali formou a pohlavím s interakcí (forma * pohlavi). Referenční skupinou byly modré samice. Jakou hodnotu má koeficient formaoranžová:pohlavisamec?",
       "options": [
         {
           "id": "rozdil-rozdilu",
-          "label": "−4,84 mm"
+          "label": "Asi −5 mm"
         },
         {
           "id": "rozdil-oranzove-formy",
-          "label": "−0,93 mm"
+          "label": "Asi −1 mm"
         },
         {
           "id": "rozdil-modre-formy",
-          "label": "+3,91 mm"
+          "label": "Asi +4 mm"
         },
         {
           "id": "rozdil-forem-samic",
-          "label": "+6,52 mm"
+          "label": "Asi +7 mm"
         }
       ],
       "correctOptionId": "rozdil-rozdilu",
-      "explanation": "Interakce je rozdíl dvou rozdílů: (33,69 − 34,62) − (32,01 − 28,10) = −0,93 − 3,91 = −4,84 mm. O tolik je rozdíl samec − samice u oranžové formy menší než u modré.",
+      "explanation": "Interakce je rozdíl dvou rozdílů: rozdíl samec − samice u oranžové formy (34 − 35 = −1 mm) minus tentýž rozdíl u modré formy (32 − 28 = +4 mm), tedy −1 − 4 = −5 mm (přesně −4,84 mm). O tolik je rozdíl samec − samice u oranžové formy menší než u modré.",
       "media": {
         "path": "assets/l08-ctyri-prumery.png",
-        "alt": "Průměrné délky krunýře samic a samců modré a oranžové formy; u modré formy jsou samci delší, u oranžové jsou obě pohlaví téměř stejně dlouhá.",
-        "provenance": "Rendered by R/render_pollslive_assets.R from the four group means of the L08 model delka_krunyre_mm ~ forma * pohlavi (200 crabs, 50 per group), computed from pollslive/source/l08-krabi.csv (L08 data/krabi.csv at revision 48a02706b17ef01d16ef84ec5d962e81710d2c4a; line-ending-normalised SHA-256 b88686865d6ef17e852495ee368a5d35919be6cefe20f0f6e308104ff68701de); asset SHA-256 9868F88ED65B55A06E060E7DEFF795B20EB24BCA3BB1930F12B5D2EA57744656, pinned in R/verify_pollslive_assets.R."
+        "alt": "Průměrné délky krunýře samic a samců modré a oranžové formy, zaokrouhlené na celé milimetry: u modré formy 28 a 32 mm, u oranžové 35 a 34 mm.",
+        "provenance": "Rendered by R/render_pollslive_assets.R from the four group means of the L08 model delka_krunyre_mm ~ forma * pohlavi (200 crabs, 50 per group), computed from pollslive/source/l08-krabi.csv (L08 data/krabi.csv at revision 48a02706b17ef01d16ef84ec5d962e81710d2c4a; line-ending-normalised SHA-256 b88686865d6ef17e852495ee368a5d35919be6cefe20f0f6e308104ff68701de); means rounded to whole millimetres; asset SHA-256 02379E6A98D2E124BDFB309A8A674DDA47E85F5F5A23A1C57A68656207A0B443, pinned in R/verify_pollslive_assets.R."
       }
     },
     {
       "id": "sklon-mimo-rozsah-vysek",
-      "text": "Co platí o přírůstku objemu na 1 cm průměru u stromu vysokého 35 m?",
+      "text": "Minulá lekce: objem dřeva 31 stromů vysokých 19,2–26,5 m jsme modelovali průměrem kmene a výškou stromu s interakcí (prumer_cm * vyska_m), takže přírůstek objemu na 1 cm průměru závisí na výšce. Co platí o tomto přírůstku u stromu vysokého 13 m?",
       "options": [
         {
           "id": "duvera-extrapolaci",
-          "label": "Je +0,107 m³ na 1 cm; vzorec platí pro každou výšku."
+          "label": "Asi 0 m³ na 1 cm; vzorec platí pro každou výšku."
         },
         {
           "id": "koeficient-prumeru",
-          "label": "Je −0,065 m³ na 1 cm; to je koeficient prumer_cm."
+          "label": "−0,065 m³ na 1 cm; to je koeficient prumer_cm."
         },
         {
           "id": "mimo-data",
-          "label": "Vyjde +0,107 m³ na 1 cm; 35 m je ale mimo data."
+          "label": "Asi 0 m³ na 1 cm; 13 m je ale mimo data."
         },
         {
           "id": "nelze-spocitat",
@@ -87,11 +87,11 @@
         }
       ],
       "correctOptionId": "mimo-data",
-      "explanation": "Vzorec −0,065 + 35 × 0,00493 dá +0,107 m³ na 1 cm, ale změřené stromy byly vysoké jen 19–27 m. Mimo tento rozsah data tvar vztahu nepodporují, takže číslo je extrapolace, odhad mimo pozorované výšky. Uvnitř dat je sklon např. +0,038 (21 m) a +0,058 (25 m) m³ na 1 cm.",
+      "explanation": "Sklon průměru závisí na výšce: −0,065 + 13 × 0,005 = −0,065 + 0,065 = 0 (přesně −0,001). U stromu vysokého 13 m by tak tlustší kmen nepřidal téměř žádné dřevo, což je nevěrohodné. Je to extrapolace, odhad mimo pozorované výšky: nejnižší strom měřil 19,2 m. Uvnitř dat vychází sklon asi +0,04 (21 m) až +0,06 (25 m).",
       "media": {
         "path": "assets/l08-stromy-koeficienty.png",
-        "alt": "Tabulka čtyř koeficientů modelu objemu dřeva s interakcí průměru a výšky kmene a pozorované rozsahy obou prediktorů.",
-        "provenance": "Rendered by R/render_pollslive_assets.R from the L08 model objem_m3 ~ prumer_cm * vyska_m (31 felled trees), fitted to pollslive/source/l08-stromy.csv (L08 data/stromy.csv at revision bfb80b0a7469f20519f3cb1f3b52a8f333aef5bf; line-ending-normalised SHA-256 eb74a2ee1e2a567e7638fc3a4af03659af3e53443c3298b577d88c49c72e912e); asset SHA-256 650EACEA1C0F352E31823C225BD6E18CCA940514986897BAF53FD284BDCED75C, pinned in R/verify_pollslive_assets.R."
+        "alt": "Tabulka čtyř koeficientů modelu objemu dřeva s interakcí průměru a výšky kmene, zaokrouhlených na tři desetinná místa, a pozorované rozsahy obou prediktorů.",
+        "provenance": "Rendered by R/render_pollslive_assets.R from the L08 model objem_m3 ~ prumer_cm * vyska_m (31 felled trees), fitted to pollslive/source/l08-stromy.csv (L08 data/stromy.csv at revision bfb80b0a7469f20519f3cb1f3b52a8f333aef5bf; line-ending-normalised SHA-256 eb74a2ee1e2a567e7638fc3a4af03659af3e53443c3298b577d88c49c72e912e); coefficients rounded to 3 decimals; asset SHA-256 D31ED3AC6552E1CB315CB38B5A2F24A42C978BC789A381DA22CE3C1576EF9037, pinned in R/verify_pollslive_assets.R."
       }
     }
   ]

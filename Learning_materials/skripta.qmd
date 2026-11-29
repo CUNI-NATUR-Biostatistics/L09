@@ -151,13 +151,15 @@ Jaké důkazy potřebujeme, abychom mohli obhájit, že model je pro naši biolo
 
 ## Co už s daty umíme udělat?
 
-Při analýze dat už umíme propojit několik kroků: data prohlédnout, zobrazit, položit biologickou otázku, odhadnout model, interpretovat jeho výstup a zkontrolovat jeho předpoklady.
+Při analýze dat už umíme propojit několik kroků: položit biologickou otázku, data prohlédnout a zobrazit, odhadnout model, interpretovat jeho výstup a zkontrolovat `r render_glossary_term("residuum", display = "residua")`. Kroky se mohou opakovat: `r render_glossary_term("diagnostika-modelu", display = "diagnostika")` nás například může vrátit k biologické otázce nebo k formulaci modelu. V této lekci známý postup použijeme na nový soubor dat a rozšíříme jej o `r render_glossary_term("porovnani-modelu", display = "porovnání několika modelů")`.
 
-::: {.box-question title="Sestavte pracovní postup"}
-V jakém pořadí byste použili kroky **prohlédnout data**, **zobrazit vztah**, **formulovat model**, **interpretovat výstup** a **zkontrolovat `r render_glossary_term("residuum", display = "residua")`**? Než budete pokračovat, sestavte si vlastní pořadí.
+::: {.box-question title="Vybavte si minulou lekci"}
+V minulé lekci jsme pracovali s modely `y ~ x + skupina` a `y ~ x * skupina`. Co každý z nich předpokládá o přímkách jednotlivých skupin? Podle čeho jsme mezi nimi vybírali?
 :::
 
-Jedna obhajitelná cesta je položit biologickou otázku, prohlédnout a zobrazit data, formulovat model, interpretovat jeho výstup a zkontrolovat residua. Jednotlivé kroky se mohou opakovat: `r render_glossary_term("diagnostika-modelu", display = "diagnostika")` nás například může vrátit k biologické otázce nebo k formulaci modelu. V této lekci známý postup použijeme na nový soubor dat a rozšíříme jej o `r render_glossary_term("porovnani-modelu", display = "porovnání několika modelů")`.
+::: {.box-result collapse="true" title="Možná odpověď"}
+Model se znaménkem `+` je `r render_glossary_term("aditivni-model", display = "model bez interakce (aditivní)")`: skupiny mají rovnoběžné přímky, liší se posunem a sdílejí sklon. Model se znaménkem `*` je model s `r render_glossary_term("interakce-predikatoru", display = "interakcí")`: každá skupina má vlastní sklon, takže rozdíl mezi skupinami se mění s hodnotou `x`. Vybírali jsme podle biologické otázky, podle grafu přímek a residuí a podle odhadu interakčního koeficientu s jeho nejistotou. V této lekci přidáme míry, které porovnají celé modely najednou.
+:::
 
 ## Výsledky učení
 
@@ -166,12 +168,14 @@ Po prostudování této lekce budete schopni:
 - vypočítat `r render_glossary_term("r2", display = "koeficient determinace R²")` (*coefficient of determination*) z celkového součtu čtverců a `r render_glossary_term("soucet-ctvercu-residui", display = "součtu čtverců residuí")` a vysvětlit, co popisuje;
 - vysvětlit, proč nejvyšší R² automaticky neznamená nejlepší model;
 - rozlišit, jak R², `r render_glossary_term("adjustovane-r2", display = "adjustované R²")` (*adjusted R-squared*) a `r render_glossary_term("aic", display = "Akaikeho informační kritérium")` (*Akaike information criterion*, AIC) zacházejí se shodou a složitostí, a používat AIC jen k relativnímu `r render_glossary_term("porovnani-modelu", display = "porovnání modelů")`;
-- sestavit malou sadu biologicky zdůvodněných `r render_glossary_term("kandidatni-model", display = "kandidátních modelů")` se stejnou `r render_glossary_term("odezva", display = "odezvou")` a stejnými pozorováními;
+- sestavit malou sadu biologicky zdůvodněných `r render_glossary_term("kandidatni-model", display = "kandidátních modelů")`, včetně modelů s určitým `r render_glossary_term("prediktor", display = "prediktorem")` a bez něj, se stejnou `r render_glossary_term("odezva", display = "odezvou")` a stejnými `r render_glossary_term("pozorovani", display = "pozorováními")`;
 - obhájit volbu modelu pomocí biologické otázky, složitosti, `r render_glossary_term("diagnostika-modelu", display = "diagnostiky")` a interpretovatelnosti a pojmenovat její omezení.
 
 ## Jeden řádek tabulky představuje jeden strom
 
-Budeme pracovat s měřením tří druhů severoamerických jehličnanů. Každý řádek dat představuje jeden strom. Pro tuto lekci využijeme druh stromu, průměr kmene měřený ve výšce 1,3 m a výšku stromu. V minulé lekci výška stromu pomáhala odhadnout objem dřeva u jiných stromů; tady jde o jiné stromy a výška je naopak `r render_glossary_term("odezva", display = "odezvou")`, kterou chceme popsat.
+Průměr kmene ve výšce 1,3 m změříme pásmem během několika sekund. Výška stromu se měří mnohem hůř: z dálky musíme vidět vrchol, což v hustém porostu často nejde. Výška a průměr kmene spolu přitom souvisejí, silnější stromy bývají vyšší. Chceme proto zjistit, jak dobře lze výšku stromu `r render_glossary_term("predikce", display = "predikovat")` z průměru kmene a jaké další informace k tomu model potřebuje: stačí průměr kmene, musíme znát i druh stromu, nebo se vztah mezi druhy liší?
+
+Budeme pracovat s měřením tří druhů severoamerických jehličnanů. Každý řádek dat představuje jeden strom. Pro tuto lekci využijeme druh stromu, průměr kmene měřený ve výšce 1,3 m a výšku stromu. V minulé lekci výška stromu pomáhala predikovat objem dřeva u jiných stromů; tady jde o jiné stromy a výška je naopak `r render_glossary_term("odezva", display = "odezvou")`, kterou chceme popsat.
 
 Soubor [allometrie_stromu.csv](https://cuni-natur-biostatistics.github.io/L09/current/data/allometrie_stromu.csv) je součástí materiálů lekce. Pro následující kód jej uložte do složky `data` ve svém projektu v R.
 
@@ -239,7 +243,9 @@ tapply(
 )
 ```
 
-Průměry kmenů sahají od `r format_value_cz(min(data_stromy$prumer_kmene_cm), digits = 1)` do `r format_value_cz(max(data_stromy$prumer_kmene_cm), digits = 1)` cm a výšky od `r format_value_cz(min(data_stromy$vyska_stromu_m), digits = 1)` do `r format_value_cz(max(data_stromy$vyska_stromu_m), digits = 1)` m. Rozsahy průměru kmene jednotlivých druhů se překrývají, takže druhy můžeme porovnávat alespoň v části společného rozsahu. Hodnoty jsou pro měřené stromy věrohodné; nevidíme záporné hodnoty ani zjevnou chybu jednotek.
+Průměry kmenů sahají od `r format_value_cz(min(data_stromy$prumer_kmene_cm), digits = 1)` do `r format_value_cz(max(data_stromy$prumer_kmene_cm), digits = 1)` cm a výšky od `r format_value_cz(min(data_stromy$vyska_stromu_m), digits = 1)` do `r format_value_cz(max(data_stromy$vyska_stromu_m), digits = 1)` m. Rozsahy průměru kmene jednotlivých druhů se překrývají, takže druhy můžeme porovnávat alespoň v části společného rozsahu. Překryv je zároveň kontrolou, kterou známe z lekce o `r render_glossary_term("korelace-predikatoru", display = "korelovaných prediktorech")`: kdyby měl každý druh jen tenké nebo jen tlusté kmeny, nedokázali bychom rozdíl mezi druhy oddělit od vlivu průměru kmene. Hodnoty jsou pro měřené stromy věrohodné; nevidíme záporné hodnoty ani zjevnou chybu jednotek.
+
+Každý strom je v tabulce jen jednou. Dokumentace dat neuvádí, jak byly stromy vybrány, proto je stejně jako v minulých lekcích bereme jako nezávislá `r render_glossary_term("pozorovani", display = "pozorování")`. Nezávislost posuzujeme podle způsobu sběru dat, ne podle grafu: kdyby například část stromů rostla v jednom porostu a byla si proto podobnější, model by tuto podobnost nezachytil.
 
 ::: {.box-data title="Doplňující: původ dat" collapse="true"}
 Data pocházejí z objektu `allometry` v balíčku [`lgrdata`](https://cran.r-project.org/package=lgrdata), verze 0.1.1. Měření jsou připisována Johnu Marshallovi z University of Idaho a byla zveřejněna pod licencí CC0. Pokud je tato verze balíčku `lgrdata` nainstalovaná, původní tabulku lze načíst přímo z něj; není třeba stahovat ani rozbalovat archiv. Následující kód ověří verzi balíčku, načte původní tabulku, přejmenuje proměnné a uloží soubor použitý v této lekci.
@@ -355,7 +361,9 @@ legend(
 Popište nejsilnější společný vzorec a jednu vlastnost grafu, kvůli které by jediná přímka nemusela stačit.
 :::
 
+::: {.box-result collapse="true" title="Možná odpověď"}
 Výška se s rostoucím průměrem kmene většinou zvětšuje. Barvy druhů však v některých částech grafu leží v odlišných výškových pásmech, takže jedna společná přímka může přehlížet rozdíly mezi druhy.
+:::
 
 ## Jak vztah popíšeme jedním lineárním modelem?
 
@@ -365,7 +373,6 @@ Jako první pokus použijeme `r render_glossary_term("linearni-model", display =
 #| label: odhadnout-spolecny-model
 #| echo: true
 #| eval: true
-#| fig-alt: "Stejný bodový graf výšky proti průměru kmene s jednou fialovou přímkou společného modelu pro všechny tři druhy."
 
 # Odhadneme jednu společnou přímku pro všechny stromy
 mod_spolecny <-
@@ -374,7 +381,35 @@ mod_spolecny <-
     data = data_stromy
   )
 
-# Přidáme odhadnutou přímku do grafu
+# Pás spolehlivosti: střední výška s 95% intervalem pro řadu průměrů kmene
+data_mrizka_prumer <-
+  data.frame(
+    prumer_kmene_cm = seq(
+      from = min(data_stromy$prumer_kmene_cm),
+      to = max(data_stromy$prumer_kmene_cm),
+      length.out = 100
+    )
+  )
+
+mat_pas_spolecny <-
+  predict(
+    object = mod_spolecny,
+    newdata = data_mrizka_prumer,
+    interval = "confidence"
+  )
+```
+
+Přímku i její pás pak nakreslíme do bodového grafu:
+
+```{r}
+#| label: zobrazit-spolecny-model
+#| echo: true
+#| eval: true
+#| fig-cap: "Společná přímka pro všechny stromy. Přerušované čáry ohraničují 95% pás spolehlivosti odhadnuté střední výšky."
+#| fig-alt: "Stejný bodový graf výšky proti průměru kmene s jednou fialovou přímkou společného modelu pro všechny tři druhy a s úzkým pásem spolehlivosti ohraničeným přerušovanými čarami; většina stromů leží mimo pás."
+#| fig-height: 4.2
+
+# Body stromů a odhadnutá přímka
 plot(
   x = data_stromy$prumer_kmene_cm,
   y = data_stromy$vyska_stromu_m,
@@ -392,9 +427,57 @@ abline(
   col = "#5D2890",
   lwd = 3
 )
+
+# Dolní a horní hranice pásu spolehlivosti
+lines(
+  x = data_mrizka_prumer$prumer_kmene_cm,
+  y = mat_pas_spolecny[, "lwr"],
+  col = "#5D2890",
+  lty = 2,
+  lwd = 2
+)
+
+lines(
+  x = data_mrizka_prumer$prumer_kmene_cm,
+  y = mat_pas_spolecny[, "upr"],
+  col = "#5D2890",
+  lty = 2,
+  lwd = 2
+)
 ```
 
-Tento model záměrně ignoruje druh stromu a popisuje všechny stromy jedinou přímkou.
+```{r}
+#| label: spocitat-stromy-mimo-pas
+#| echo: false
+
+# Interval for each measured tree, to count the trees outside the band
+mat_pas_stromy <-
+  predict(
+    object = mod_spolecny,
+    interval = "confidence"
+  )
+
+pocet_mimo_pas <-
+  sum(
+    data_stromy$vyska_stromu_m < mat_pas_stromy[, "lwr"] |
+      data_stromy$vyska_stromu_m > mat_pas_stromy[, "upr"]
+  )
+
+# Width of the band along the diameter grid
+vec_sirka_pasu <-
+  mat_pas_spolecny[, "upr"] - mat_pas_spolecny[, "lwr"]
+
+# The text says: most trees lie outside the band, and the band is
+#   narrowest inside the range of diameters and widest at its ends
+stopifnot(
+  pocet_mimo_pas > nrow(data_stromy) / 2,
+  which.min(vec_sirka_pasu) > 1,
+  which.min(vec_sirka_pasu) < length(vec_sirka_pasu),
+  max(vec_sirka_pasu) %in% vec_sirka_pasu[c(1, length(vec_sirka_pasu))]
+)
+```
+
+Tento model záměrně ignoruje druh stromu a popisuje všechny stromy jedinou přímkou. Stejně jako v dřívějších lekcích kolem ní kreslíme 95% `r render_glossary_term("pas-spolehlivosti", display = "pás spolehlivosti")`, který jsme spočítali funkcí `predict()` s argumentem `interval = "confidence"`. Uprostřed rozsahu průměrů je pás široký `r format_value_cz(min(vec_sirka_pasu), digits = 1)` m, na jeho okrajích, kde je stromů méně, až `r format_value_cz(max(vec_sirka_pasu), digits = 1)` m. Přesto `r pocet_mimo_pas` z `r nrow(data_stromy)` stromů leží mimo pás: pás popisuje nejistotu **střední** výšky stromů při daném průměru kmene, ne rozptyl výšek jednotlivých stromů.
 
 ## Co už umíme přečíst ze `summary()`?
 
@@ -413,7 +496,36 @@ summary(object = mod_spolecny)
 Které části výstupu už dokážete interpretovat? Které dva řádky zatím představují nové otázky?
 :::
 
-Už umíme číst volání modelu, souhrn `r render_glossary_term("residuum", display = "residuí")` a tabulku `r render_glossary_term("parametry-modelu", display = "koeficientů")` s jejich `r render_glossary_term("nejistota", display = "nejistotou")`. Novými otázkami zůstává význam řádků **Multiple R-squared** a **Adjusted R-squared**.
+::: {.box-result collapse="true" title="Možná odpověď"}
+Už umíme číst volání modelu, souhrn `r render_glossary_term("residuum", display = "residuí")`, tabulku `r render_glossary_term("parametry-modelu", display = "koeficientů")` s jejich `r render_glossary_term("nejistota", display = "nejistotou")`, residuální směrodatnou odchylku i F-statistiku. Novými otázkami zůstává význam řádků **Multiple R-squared** a **Adjusted R-squared**.
+:::
+
+```{r}
+#| label: pripravit-pripomenuti-summary
+#| echo: false
+
+souhrn_spolecny <-
+  summary(object = mod_spolecny)
+
+mat_koeficienty_spolecny <-
+  coef(object = souhrn_spolecny)
+
+vec_kvantily_residui_spolecny <-
+  quantile(x = residuals(object = mod_spolecny))
+
+vec_f_spolecny <-
+  souhrn_spolecny$fstatistic
+```
+
+::: {.box-data title="Připomenutí: známé části výstupu summary()" collapse="true"}
+Pokud výstup `summary()` dobře znáte, můžete tento rámeček přeskočit.
+
+- **Call:** volání `lm()`, tedy vzorec modelu a použitá data.
+- **Residuals:** pět čísel popisujících residua: nejmenší hodnota, dolní `r render_glossary_term("kvartil", display = "kvartil")`, `r render_glossary_term("median", display = "medián")`, horní kvartil a největší hodnota. Medián `r format_value_cz(vec_kvantily_residui_spolecny[[3]], digits = 2, signed = TRUE)` m leží blízko nuly a residua sahají od `r format_value_cz(vec_kvantily_residui_spolecny[[1]], digits = 1, signed = TRUE)` do `r format_value_cz(vec_kvantily_residui_spolecny[[5]], digits = 1, signed = TRUE)` m.
+- **Coefficients:** každý řádek je jeden koeficient. Sloupec `Estimate` je jeho odhad: `r render_glossary_term("intercept", display = "intercept")` `r format_value_cz(mat_koeficienty_spolecny[1, 1], digits = 2)` m a `r render_glossary_term("sklon", display = "sklon")` `r format_value_cz(mat_koeficienty_spolecny[2, 1], digits = 3)` m na 1 cm průměru kmene. `Std. Error` je jeho `r render_glossary_term("standardni-chyba", display = "standardní chyba")` (u sklonu `r format_value_cz(mat_koeficienty_spolecny[2, 2], digits = 3)` m na 1 cm), `t value` je podíl odhadu a standardní chyby (`r render_glossary_term("t-statistika", display = "t-statistika")`) a `Pr(>|t|)` je `r render_glossary_term("p-hodnota", display = "p-hodnota")` testu, zda je koeficient nulový.
+- **Residual standard error:** `r render_glossary_term("rezidualni-smerodatna-odchylka", display = "residuální směrodatná odchylka")` `r format_value_cz(souhrn_spolecny$sigma, digits = 2)` m, tedy typická velikost residua. Za ní stojí počet `r render_glossary_term("stupne-volnosti", display = "stupňů volnosti")`: `r souhrn_spolecny$df[[2]]` = `r nobs(mod_spolecny)` stromů minus `r length(coef(mod_spolecny))` odhadnuté koeficienty.
+- **F-statistic:** `r render_glossary_term("f-statistika", display = "F-statistika")` `r format_value_cz(vec_f_spolecny[["value"]], digits = 1)` s `r vec_f_spolecny[["numdf"]]` a `r vec_f_spolecny[["dendf"]]` stupni volnosti testuje celý model: popisuje model data lépe než `r render_glossary_term("nulovy-model", display = "nulový model")` bez prediktoru? K nulovému modelu se v této lekci ještě vrátíme.
+:::
 
 ## Co model přehlíží?
 
@@ -492,35 +604,56 @@ vec_prumerna_residua_spolecny <-
   tibble::deframe()
 ```
 
+::: {.box-result collapse="true" title="Možná odpověď"}
 Residua druhu *Pinus monticola* leží převážně nad nulou; jejich průměr je `r format_value_cz(vec_prumerna_residua_spolecny[["Pinus monticola"]], digits = 1, signed = TRUE)` m. Společná přímka tedy výšku tohoto druhu soustavně podhodnocuje a výšku ostatních dvou druhů spíše nadhodnocuje (průměrná residua `r format_value_cz(vec_prumerna_residua_spolecny[["Pinus ponderosa"]], digits = 1, signed = TRUE)` a `r format_value_cz(vec_prumerna_residua_spolecny[["Pseudotsuga menziesii"]], digits = 1, signed = TRUE)` m). Takový vzorec v residuích ukazuje, že model přehlíží rozdíl mezi druhy.
+:::
 
 ## Je jeden model jedinou rozumnou možností?
 
-Společná přímka odpovídá jedné biologické představě: stejně silné stromy mají podle modelu stejnou `r render_glossary_term("odhadnuta-hodnota", display = "odhadnutou výšku")` bez ohledu na druh. Pozorovaný graf a `r render_glossary_term("residuum", display = "residua")` ale připouštějí také rovnoběžné přímky jednotlivých druhů nebo přímky s rozdílnými `r render_glossary_term("sklon", display = "sklony")`.
+Společná přímka odpovídá jedné biologické představě: stejně silné stromy mají podle modelu stejnou `r render_glossary_term("odhadnuta-hodnota", display = "odhadnutou výšku")` bez ohledu na druh. Pozorovaný graf a `r render_glossary_term("residuum", display = "residua")` ale připouštějí také rovnoběžné přímky jednotlivých druhů nebo přímky s rozdílnými `r render_glossary_term("sklon", display = "sklony")`. Můžeme se ptát i opačně: potřebujeme průměr kmene vůbec? Možná by stačila jediná průměrná výška všech stromů, nebo průměrná výška každého druhu.
 
-## Tři modely vyjadřují tři biologické představy
+## Pět modelů vyjadřuje pět biologických představ
 
-Každý `r render_glossary_term("kandidatni-model", display = "kandidátní model")` vyjadřuje jinou představu o vztahu průměru kmene, druhu stromu a jeho výšky.
+Každý **`r render_glossary_term("kandidatni-model", display = "kandidátní model")`** vyjadřuje jinou představu o tom, co výšku stromu ovlivňuje.
 
 | Kandidát | Vzorec v R | Biologická představa |
 |---|---|---|
-| Společná přímka | `vyska_stromu_m ~ prumer_kmene_cm` | Všechny druhy sdílejí stejný `r render_glossary_term("intercept", display = "intercept")` i `r render_glossary_term("sklon", display = "sklon")`. |
+| Jediný průměr (`r render_glossary_term("nulovy-model", display = "nulový model")`) | `vyska_stromu_m ~ 1` | Výška nesouvisí s průměrem kmene ani s druhem; všechny stromy mají stejnou očekávanou výšku. |
+| Společná přímka | `vyska_stromu_m ~ prumer_kmene_cm` | Výška závisí jen na průměru kmene, u všech druhů stejně: stejný `r render_glossary_term("intercept", display = "intercept")` i `r render_glossary_term("sklon", display = "sklon")`. |
+| Průměry druhů | `vyska_stromu_m ~ druh_stromu` | Druhy se liší průměrnou výškou, ale výška s průměrem kmene nesouvisí. |
 | Posun mezi druhy (`r render_glossary_term("aditivni-model", display = "aditivní model")`) | `vyska_stromu_m ~ prumer_kmene_cm + druh_stromu` | Druhy mohou mít odlišnou výšku při stejném průměru, ale sdílejí sklon. |
 | Různé sklony (model s `r render_glossary_term("interakce-predikatoru", display = "interakcí")`) | `vyska_stromu_m ~ prumer_kmene_cm * druh_stromu` | Vztah mezi průměrem a výškou se může mezi druhy lišit. |
+
+Jednička ve vzorci `vyska_stromu_m ~ 1` znamená model bez `r render_glossary_term("prediktor", display = "prediktoru")`, jen s interceptem. Některé dvojice kandidátů se liší právě jedním prediktorem nebo členem: jediný průměr a společná přímka průměrem kmene, společná přímka a posun mezi druhy druhem stromu, posun mezi druhy a různé sklony interakcí. Porovnání takové dvojice proto odpovídá na otázku, zda model daný prediktor potřebuje. K této otázce se vrátíme, až budeme umět modely porovnat čísly.
 
 ```{r}
 #| label: odhadnout-kandidatni-modely
 #| echo: true
 #| eval: true
 
-# Model 1: jedna společná přímka
+# Model 1: jediný průměr (nulový model), jen intercept
+mod_nulovy <-
+  lm(
+    formula = vyska_stromu_m ~ 1,
+    data = data_stromy
+  )
+
+# Model 2: společná přímka; stejný model jako výše,
+#   pro přehled ho odhadneme znovu
 mod_spolecny <-
   lm(
     formula = vyska_stromu_m ~ prumer_kmene_cm,
     data = data_stromy
   )
 
-# Model 2: posun mezi druhy (rovnoběžné přímky druhů)
+# Model 3: průměry druhů bez průměru kmene
+mod_druh <-
+  lm(
+    formula = vyska_stromu_m ~ druh_stromu,
+    data = data_stromy
+  )
+
+# Model 4: posun mezi druhy (rovnoběžné přímky druhů)
 mod_aditivni <-
   lm(
     formula = vyska_stromu_m ~
@@ -529,7 +662,7 @@ mod_aditivni <-
     data = data_stromy
   )
 
-# Model 3: různé sklony druhů
+# Model 5: různé sklony druhů
 mod_interakce <-
   lm(
     formula = vyska_stromu_m ~
@@ -545,9 +678,15 @@ mod_interakce <-
 #| label: pripravit-predikce-kandidatu
 #| echo: false
 #| output: false
-#| message: false
-#| warning: false
-#| error: false
+
+vec_nazvy_kandidatu <-
+  c(
+    "Jediný průměr",
+    "Společná přímka",
+    "Průměry druhů",
+    "Posun mezi druhy",
+    "Různé sklony"
+  )
 
 data_mrizka <-
   expand.grid(
@@ -559,70 +698,50 @@ data_mrizka <-
     druh_stromu = levels(data_stromy$druh_stromu)
   )
 
-data_predikce_spolecny <-
-  data_mrizka |>
-  dplyr::mutate(
-    vyska_stromu_m = predict(
-      object = mod_spolecny,
-      newdata = data_mrizka
-    ),
-    model = "Společná přímka"
-  )
-
-data_predikce_aditivni <-
-  data_mrizka |>
-  dplyr::mutate(
-    vyska_stromu_m = predict(
-      object = mod_aditivni,
-      newdata = data_mrizka
-    ),
-    model = "Posun mezi druhy"
-  )
-
-data_predikce_interakce <-
-  data_mrizka |>
-  dplyr::mutate(
-    vyska_stromu_m = predict(
-      object = mod_interakce,
-      newdata = data_mrizka
-    ),
-    model = "Různé sklony"
-  )
-
+# Predicted heights of every candidate on the same grid
 data_predikce <-
-  dplyr::bind_rows(
-    data_predikce_spolecny,
-    data_predikce_aditivni,
-    data_predikce_interakce
+  list(
+    mod_nulovy,
+    mod_spolecny,
+    mod_druh,
+    mod_aditivni,
+    mod_interakce
   ) |>
-  dplyr::mutate(
-    model = factor(
-      model,
-      levels = c(
-        "Společná přímka",
-        "Posun mezi druhy",
-        "Různé sklony"
-      )
+  rlang::set_names(vec_nazvy_kandidatu) |>
+  purrr::imap(
+    .f = ~ dplyr::mutate(
+      data_mrizka,
+      vyska_stromu_m = predict(object = .x, newdata = data_mrizka),
+      model = .y
     )
+  ) |>
+  purrr::list_rbind() |>
+  dplyr::mutate(
+    model = factor(model, levels = vec_nazvy_kandidatu)
   )
 
-data_predikce_spolecny_graf <-
+# Models without species draw one line for all trees
+vec_modely_bez_druhu <- c("Jediný průměr", "Společná přímka")
+
+data_predikce_jedna_cara <-
   data_predikce |>
   dplyr::filter(
-    model == "Společná přímka",
+    model %in% vec_modely_bez_druhu,
     druh_stromu == levels(data_stromy$druh_stromu)[1]
   )
+
+data_predikce_druhy <-
+  data_predikce |>
+  dplyr::filter(!model %in% vec_modely_bez_druhu)
 ```
 
 ```{r}
 #| label: zobrazit-kandidatni-modely
 #| echo: false
-#| message: false
-#| warning: false
-#| fig-cap: "Stejná pozorování a tři kandidátní modely. Panely se liší pouze strukturou odhadnutých přímek."
-#| fig-alt: "Tři panely se stejnými stromy: vlevo jedna fialová společná přímka, uprostřed tři rovnoběžné přímky druhů, vpravo tři přímky druhů s různými sklony."
+#| fig-cap: "Stejná pozorování a pět kandidátních modelů. Panely se liší pouze strukturou odhadnutých přímek."
+#| fig-alt: "Pět panelů se stejnými stromy: jediný průměr jako vodorovná fialová čára, společná přímka jako jedna rostoucí fialová přímka, průměry druhů jako tři vodorovné čáry druhů, posun mezi druhy jako tři rovnoběžné přímky a různé sklony jako tři přímky s různými sklony."
 #| fig-width: 9
-#| fig-height: 4.8
+#| fig-height: 6.6
 
 ggplot2::ggplot(
   data = data_stromy,
@@ -633,9 +752,9 @@ ggplot2::ggplot(
     shape = druh_stromu
   )
 ) +
-  ggplot2::geom_point(size = 2.3, alpha = 0.8) +
+  ggplot2::geom_point(size = 2.1, alpha = 0.8) +
   ggplot2::geom_line(
-    data = data_predikce_spolecny_graf,
+    data = data_predikce_jedna_cara,
     mapping = ggplot2::aes(
       x = prumer_kmene_cm,
       y = vyska_stromu_m
@@ -645,8 +764,7 @@ ggplot2::ggplot(
     linewidth = 1.2
   ) +
   ggplot2::geom_line(
-    data = data_predikce |>
-      dplyr::filter(model != "Společná přímka"),
+    data = data_predikce_druhy,
     mapping = ggplot2::aes(
       x = prumer_kmene_cm,
       y = vyska_stromu_m,
@@ -658,7 +776,7 @@ ggplot2::ggplot(
   ) +
   ggplot2::facet_wrap(
     facets = ggplot2::vars(model),
-    nrow = 1
+    nrow = 2
   ) +
   ggplot2::scale_color_manual(values = vec_barvy_druhu) +
   ggplot2::scale_shape_manual(values = vec_symboly_druhu) +
@@ -676,10 +794,14 @@ ggplot2::ggplot(
 ```
 
 ::: {.box-question title="Porovnejte vzdálenosti bodů od přímek"}
-Ve kterém panelu zůstávají mezi pozorovanými body a odhadnutými přímkami nejkratší svislé vzdálenosti?
+Ve kterém panelu zůstávají mezi pozorovanými body a odhadnutými přímkami nejkratší svislé vzdálenosti? Ve kterých panelech jsou nejdelší a proč?
 :::
 
-Podle obrázku procházejí pozorovaným bodům nejblíže přímky v panelu **Různé sklony**. Rozdíly mezi body a přímkami však chceme vyjádřit číslem, ne pouze odhadovat okem.
+::: {.box-result collapse="true" title="Možná odpověď"}
+Nejblíže procházejí pozorovaným bodům přímky v panelu **Různé sklony**, i když posun mezi druhy vypadá téměř stejně. Nejdelší vzdálenosti zůstávají v panelech **Jediný průměr** a **Průměry druhů**: tyto modely průměr kmene nepoužívají, takže tenkým i tlustým stromům přiřadí stejnou výšku. Rozdíly mezi body a přímkami však chceme vyjádřit číslem, ne pouze odhadovat okem.
+:::
+
+Ve srovnání pěti modelů už `r render_glossary_term("pas-spolehlivosti", display = "pásy spolehlivosti")` nekreslíme, aby panely zůstaly přehledné. U `r render_glossary_term("parametry-modelu", display = "koeficientů")` také nebudeme uvádět `r render_glossary_term("standardni-chyba", display = "standardní chyby")` ani `r render_glossary_term("interval-spolehlivosti", display = "intervaly spolehlivosti")`, i když je známe z dřívějších lekcí. V této lekci modely porovnáváme, ne vykládáme jejich koeficienty. Kdybychom vybraný model dále interpretovali, patřila by k jeho koeficientům i jejich `r render_glossary_term("nejistota", display = "nejistota")`.
 
 ## Jak poznáme, který model je lepší?
 
@@ -695,7 +817,7 @@ Při `r render_glossary_term("porovnani-modelu", display = "porovnání modelů"
 
 ## Co už víme o residuích a jejich čtvercích?
 
-Když jsme poprvé hledali přímku, porovnávali jsme kandidáty pomocí `r render_glossary_term("soucet-ctvercu-residui", display = "součtu čtverců residuí")`. V další lekci jsme stejnou veličinu označili anglickou zkratkou **RSS** (*residual sum of squares*) a použili ji při výpočtu `r render_glossary_term("rezidualni-smerodatna-odchylka", display = "residuální směrodatné odchylky")`. Při porovnání jednoho společného `r render_glossary_term("prumer", display = "průměru")` s několika skupinovými průměry jsme také viděli, že složitější model může RSS zmenšit.
+Když jsme poprvé hledali přímku, porovnávali jsme kandidáty pomocí `r render_glossary_term("soucet-ctvercu-residui", display = "součtu čtverců residuí")`. V další lekci jsme stejnou veličinu označili anglickou zkratkou RSS (*residual sum of squares*) a použili ji při výpočtu `r render_glossary_term("rezidualni-smerodatna-odchylka", display = "residuální směrodatné odchylky")`. Při porovnání jednoho společného `r render_glossary_term("prumer", display = "průměru")` s několika skupinovými průměry jsme také viděli, že složitější model může RSS zmenšit.
 
 RSS proto není nový pojem. V této lekci jej spojíme s druhým součtem čtverců, který popisuje rozdíly mezi pozorovanými výškami ještě před použitím `r render_glossary_term("prediktor", display = "prediktorů")`.
 
@@ -703,13 +825,13 @@ RSS proto není nový pojem. V této lekci jej spojíme s druhým součtem čtve
 Co se stane se součtem čtverců residuí, když odhadnutá přímka prochází blíže pozorovaným bodům?
 :::
 
+::: {.box-result collapse="true" title="Možná odpověď"}
 Čím jsou residua kratší, tím menší jsou jejich čtverce i jejich součet. **Menší RSS proto znamená těsnější shodu modelu s pozorovanými daty.**
+:::
 
-{{< pagebreak >}}
+## Je přímka lepší než jediný průměr?
 
-## Je přímka lepší než predikce průměrem?
-
-Než posoudíme odhadnutou přímku, potřebujeme jednoduchý výchozí způsob odhadu. Pokud bychom o jednotlivých stromech nevěděli nic dalšího, mohli bychom každému přiřadit `r render_glossary_term("prumer", display = "průměrnou výšku")`. Tento průměrový model nám umožní popsat, jak moc se pozorované výšky liší ještě před použitím průměru kmene.
+Než posoudíme odhadnutou přímku, potřebujeme jednoduchý výchozí způsob odhadu. Pokud bychom o jednotlivých stromech nevěděli nic dalšího, mohli bychom každému přiřadit `r render_glossary_term("prumer", display = "průměrnou výšku")`. Takový model s jediným průměrem už známe jako `r render_glossary_term("nulovy-model", display = "nulový model")`: je to `r render_glossary_term("linearni-model", display = "lineární model")` bez `r render_glossary_term("prediktor", display = "prediktoru")`, který má jediný koeficient, `r render_glossary_term("intercept", display = "intercept")`. Jeho přímka je vodorovná, se `r render_glossary_term("sklon", display = "sklonem")` 0, a leží právě v průměrné výšce. Nulový model nám umožní popsat, jak moc se pozorované výšky liší ještě před použitím průměru kmene.
 
 Následující výpočet používá šest skutečných stromů z datové tabulky. Malý výběr umožňuje vidět každý krok výpočtu. Hodnoty `r render_glossary_term("kandidatni-model", display = "kandidátních modelů")` v dalších tabulkách vycházejí ze všech `r nrow(data_stromy)` stromů.
 
@@ -732,99 +854,6 @@ data_priklad_r2 <-
 
 data_priklad_r2$strom <- LETTERS[seq_len(nrow(data_priklad_r2))]
 prumerna_vyska_priklad <- mean(data_priklad_r2$vyska_stromu_m)
-
-mod_priklad_r2 <-
-  lm(
-    formula = vyska_stromu_m ~ prumer_kmene_cm,
-    data = data_priklad_r2
-  )
-
-data_priklad_r2$odchylka_od_prumeru <-
-  data_priklad_r2$vyska_stromu_m -
-  prumerna_vyska_priklad
-
-data_priklad_r2$ctverec_odchylky <-
-  data_priklad_r2$odchylka_od_prumeru^2
-
-data_priklad_r2$odhadnuta_vyska <-
-  fitted(object = mod_priklad_r2)
-
-data_priklad_r2$residuum <-
-  residuals(object = mod_priklad_r2)
-
-data_priklad_r2$absolutni_residuum <-
-  abs(data_priklad_r2$residuum)
-
-data_priklad_r2$ctverec_residua <-
-  data_priklad_r2$residuum^2
-
-ss_total_priklad <-
-  sum(data_priklad_r2$ctverec_odchylky)
-
-ss_res_priklad <-
-  sum(data_priklad_r2$ctverec_residua)
-
-strom_max_total <-
-  data_priklad_r2$strom[
-    which.max(data_priklad_r2$ctverec_odchylky)
-  ]
-
-index_max_residuum <-
-  which.max(data_priklad_r2$residuum)
-
-index_max_absolutni_residuum <-
-  which.max(data_priklad_r2$absolutni_residuum)
-
-strom_max_residuum <-
-  data_priklad_r2$strom[index_max_residuum]
-
-strom_max_absolutni_residuum <-
-  data_priklad_r2$strom[index_max_absolutni_residuum]
-
-# Expanded squares, then the collapsed squared values, for the equations
-text_ss_total_priklad <-
-  paste0(
-    "(",
-    format_value_cz(
-      x = data_priklad_r2$odchylka_od_prumeru,
-      digits = 2,
-      math = TRUE
-    ),
-    ")^2",
-    collapse = " + "
-  )
-
-text_ss_total_ctverce_priklad <-
-  paste(
-    format_value_cz(
-      x = data_priklad_r2$ctverec_odchylky,
-      digits = 2,
-      math = TRUE
-    ),
-    collapse = " + "
-  )
-
-text_ss_res_priklad <-
-  paste0(
-    "(",
-    format_value_cz(
-      x = data_priklad_r2$residuum,
-      digits = 2,
-      math = TRUE
-    ),
-    ")^2",
-    collapse = " + "
-  )
-
-text_ss_res_ctverce_priklad <-
-  paste(
-    format_value_cz(
-      x = data_priklad_r2$ctverec_residua,
-      digits = 2,
-      math = TRUE
-    ),
-    collapse = " + "
-  )
 ```
 
 ```{r}
@@ -848,9 +877,55 @@ knitr::kable(
     "Průměr kmene (cm)",
     "Výška (m)"
   ),
-  caption = "Šest stromů použitých k porovnání průměrového modelu a odhadnuté přímky."
+  caption = "Šest stromů použitých k porovnání modelu s jediným průměrem a odhadnuté přímky."
 )
 ```
+
+Nulový model pro těchto šest stromů odhadneme stejně jako každý jiný model funkcí `lm()`. Na pravou stranu vzorce místo prediktoru napíšeme jedničku:
+
+```{r}
+#| label: odhadnout-nulovy-model-sesti-stromu
+#| echo: true
+#| eval: true
+
+# Stejných šest stromů jako v tabulce
+data_sest_stromu <-
+  data_stromy[
+    c(1, 11, 22, 32, 43, 58),
+    c("druh_stromu", "prumer_kmene_cm", "vyska_stromu_m")
+  ]
+
+# Nulový model: jen intercept, bez prediktoru
+mod_nulovy_sest <-
+  lm(
+    formula = vyska_stromu_m ~ 1,
+    data = data_sest_stromu
+  )
+
+coef(object = mod_nulovy_sest)
+
+# Průměrná výška těchto šesti stromů
+mean(x = data_sest_stromu$vyska_stromu_m)
+```
+
+```{r}
+#| label: overit-nulovy-model-sesti-stromu
+#| echo: false
+
+# The visible chunk keeps its own row numbers; they must match the table
+stopifnot(
+  isTRUE(all.equal(
+    data_sest_stromu$vyska_stromu_m,
+    data_priklad_r2$vyska_stromu_m
+  )),
+  isTRUE(all.equal(
+    unname(coef(object = mod_nulovy_sest)),
+    prumerna_vyska_priklad
+  ))
+)
+```
+
+Jediný koeficient nulového modelu se rovná průměrné výšce šesti stromů, `r format_value_cz(prumerna_vyska_priklad, digits = 2)` m. Nulový model tedy každému stromu přiřadí stejnou výšku bez ohledu na průměr kmene.
 
 ## Jak velké jsou rozdíly výšek před použitím prediktorů?
 
@@ -861,6 +936,7 @@ knitr::kable(
 #| echo: false
 #| fig-cap: "Odchylky šesti pozorovaných výšek od jejich průměru (přerušovaná čára). Délky úseček jsou před umocněním kladné nebo záporné odchylky."
 #| fig-alt: "Šest stromů A až F s pozorovanými výškami a přerušovanou vodorovnou čarou průměrné výšky; svislé úsečky spojují každý bod s průměrem, nejdelší má strom E pod průměrem a strom F nad ním."
+#| fig-height: 3.6
 
 plot(
   x = seq_len(nrow(data_priklad_r2)),
@@ -904,6 +980,50 @@ segments(
 ```
 
 Kladné a záporné odchylky by se při prostém součtu vyrušily. Proto je umocníme na druhou a sečteme. Vznikne **`r render_glossary_term("celkovy-soucet-ctvercu", display = "celkový součet čtverců")`** (*total sum of squares*), tedy číselné vyjádření celkové `r render_glossary_term("variabilita", display = "variability")` pozorovaných výšek kolem jejich průměru.
+
+```{r}
+#| label: vypocitat-celkovou-variabilitu
+#| echo: false
+#| output: false
+
+data_priklad_r2$odchylka_od_prumeru <-
+  data_priklad_r2$vyska_stromu_m -
+  prumerna_vyska_priklad
+
+data_priklad_r2$ctverec_odchylky <-
+  data_priklad_r2$odchylka_od_prumeru^2
+
+ss_total_priklad <-
+  sum(data_priklad_r2$ctverec_odchylky)
+
+strom_max_total <-
+  data_priklad_r2$strom[
+    which.max(data_priklad_r2$ctverec_odchylky)
+  ]
+
+# Expanded squares, then the collapsed squared values, for the equations
+text_ss_total_priklad <-
+  paste0(
+    "(",
+    format_value_cz(
+      x = data_priklad_r2$odchylka_od_prumeru,
+      digits = 2,
+      math = TRUE
+    ),
+    ")^2",
+    collapse = " + "
+  )
+
+text_ss_total_ctverce_priklad <-
+  paste(
+    format_value_cz(
+      x = data_priklad_r2$ctverec_odchylky,
+      digits = 2,
+      math = TRUE
+    ),
+    collapse = " + "
+  )
+```
 
 ```{r}
 #| label: tabulka-celkove-variability
@@ -961,11 +1081,28 @@ $$
 
 Symbol $SS_{\mathrm{total}}$ označuje celkový součet čtverců. Každý člen $y_i - \bar{y}$ je odchylka jedné pozorované výšky od průměrné výšky. Hodnota `r format_value_cz(ss_total_priklad, digits = 2)` m² popisuje celkovou čtvercovou odchylku šesti výšek od jejich průměru.
 
+```{r}
+#| label: overit-rss-nuloveho-modelu
+#| echo: false
+
+# The text says: total sum of squares = RSS of the null model
+stopifnot(
+  isTRUE(all.equal(
+    deviance(object = mod_nulovy_sest),
+    ss_total_priklad
+  ))
+)
+```
+
+Odchylky od průměru jsou zároveň `r render_glossary_term("residuum", display = "residua")` nulového modelu, protože nulový model každému stromu přiřadí průměrnou výšku. **Celkový součet čtverců je proto součet čtverců residuí (RSS) nulového modelu.** Je to také největší RSS, jaké může mít přímka odhadnutá `r render_glossary_term("metoda-nejmensich-ctvercu", display = "metodou nejmenších čtverců")`: vodorovná přímka se sklonem 0 patří mezi přímky, ze kterých metoda vybírá, takže nejlepší přímka může být nanejvýš stejně vzdálená od bodů jako jediný průměr.
+
 ::: {.box-question title="Který strom přispívá nejvíce?"}
 Najděte v grafu a tabulce strom s největším příspěvkem k celkové variabilitě. Proč o velikosti příspěvku rozhoduje délka úsečky **i její umocnění na druhou**?
 :::
 
+::: {.box-result collapse="true" title="Možná odpověď"}
 Největší příspěvek má strom `r strom_max_total`, protože má největší absolutní odchylku od průměru. Umocnění zachová příspěvky kladných i záporných odchylek a větší odchylky zvýrazní.
+:::
 
 ## Kolik rozdílů zůstalo po odhadnutí přímky?
 
@@ -978,10 +1115,29 @@ $$
 $$
 
 ```{r}
+#| label: odhadnout-primku-prikladu
+#| echo: false
+#| output: false
+
+mod_priklad_r2 <-
+  lm(
+    formula = vyska_stromu_m ~ prumer_kmene_cm,
+    data = data_priklad_r2
+  )
+
+data_priklad_r2$odhadnuta_vyska <-
+  fitted(object = mod_priklad_r2)
+
+data_priklad_r2$residuum <-
+  residuals(object = mod_priklad_r2)
+```
+
+```{r}
 #| label: zobrazit-residualni-variabilitu
 #| echo: false
 #| fig-cap: "Residua stejné šestice stromů. Každá oranžová úsečka spojuje odhadnutou výšku na fialové přímce s pozorovanou výškou."
 #| fig-alt: "Šest stromů A až F podle průměru kmene a výšky s fialovou odhadnutou přímkou; oranžové svislé úsečky residuí spojují každý bod s přímkou."
+#| fig-height: 3.8
 
 plot(
   x = data_priklad_r2$prumer_kmene_cm,
@@ -1028,6 +1184,56 @@ Residuum nese znaménko: bod nad přímkou má kladné residuum, bod pod přímk
 Čtverce residuí sečteme. Dostaneme již známý `r render_glossary_term("soucet-ctvercu-residui", display = "součet čtverců residuí")` (*residual sum of squares*, RSS): kolik čtvercové odchylky zůstalo po odhadnutí modelu.
 
 ```{r}
+#| label: vypocitat-residualni-variabilitu
+#| echo: false
+#| output: false
+
+data_priklad_r2$absolutni_residuum <-
+  abs(data_priklad_r2$residuum)
+
+data_priklad_r2$ctverec_residua <-
+  data_priklad_r2$residuum^2
+
+ss_res_priklad <-
+  sum(data_priklad_r2$ctverec_residua)
+
+index_max_residuum <-
+  which.max(data_priklad_r2$residuum)
+
+index_max_absolutni_residuum <-
+  which.max(data_priklad_r2$absolutni_residuum)
+
+strom_max_residuum <-
+  data_priklad_r2$strom[index_max_residuum]
+
+strom_max_absolutni_residuum <-
+  data_priklad_r2$strom[index_max_absolutni_residuum]
+
+# Expanded squares, then the collapsed squared values, for the equations
+text_ss_res_priklad <-
+  paste0(
+    "(",
+    format_value_cz(
+      x = data_priklad_r2$residuum,
+      digits = 2,
+      math = TRUE
+    ),
+    ")^2",
+    collapse = " + "
+  )
+
+text_ss_res_ctverce_priklad <-
+  paste(
+    format_value_cz(
+      x = data_priklad_r2$ctverec_residua,
+      digits = 2,
+      math = TRUE
+    ),
+    collapse = " + "
+  )
+```
+
+```{r}
 #| label: tabulka-residualni-variability
 #| echo: false
 #| results: asis
@@ -1048,13 +1254,13 @@ knitr::kable(
   row.names = FALSE,
   col.names = c(
     "Strom",
-    "Pozorovaná výška",
-    "Odhadnutá výška",
+    "Výška",
+    "Odhadnutá",
     "Residuum",
-    "Absolutní hodnota",
-    "Čtverec residua"
+    "|Residuum|",
+    "Čtverec"
   ),
-  caption = "Od residuí k součtu čtverců residuí (RSS)."
+  caption = "Od residuí k součtu čtverců residuí (RSS). Pozorovaná a odhadnutá výška, residuum a jeho absolutní hodnota jsou v m, čtverec residua v m²."
 )
 ```
 
@@ -1090,7 +1296,9 @@ Symbol $SS_{\mathrm{res}}$ označuje RSS. Jeho hodnota `r format_value_cz(ss_res
 Který strom má číselně nejvyšší residuum? Který strom má residuum s největší absolutní hodnotou, a proto také největší čtverec residua? Jsou to stejné stromy?
 :::
 
+::: {.box-result collapse="true" title="Možná odpověď"}
 Číselně nejvyšší residuum má strom `r strom_max_residuum`: `r format_value_cz(data_priklad_r2$residuum[index_max_residuum], digits = 2)` m. Největší absolutní hodnotu residua má strom `r strom_max_absolutni_residuum`: jeho residuum je `r format_value_cz(data_priklad_r2$residuum[index_max_absolutni_residuum], digits = 2)` m, jeho absolutní hodnota je `r format_value_cz(data_priklad_r2$absolutni_residuum[index_max_absolutni_residuum], digits = 2)` m a čtverec residua je `r format_value_cz(data_priklad_r2$ctverec_residua[index_max_absolutni_residuum], digits = 2)` m². `r if (index_max_residuum == index_max_absolutni_residuum) "Jde o stejný strom." else "Nejde o stejné stromy."` Nejde o chybu: umocnění odstraní znaménko, takže příspěvek k RSS určuje velikost residua bez ohledu na to, zda je kladné, nebo záporné.
+:::
 
 ## Jakou část variability zachytil model?
 
@@ -1119,10 +1327,12 @@ $$
 Do vztahu dosadíme všech šest residuí a všech šest odchylek od průměru:
 
 $$
-\text{zachycený podíl variability} =
-1 -
+\begin{align}
+&\text{zachycený podíl variability} \\
+&= 1 -
 \frac{`r text_ss_res_priklad`}
 {`r text_ss_total_priklad`}.
+\end{align}
 $$
 
 Po sečtení čtverců dostaneme:
@@ -1136,7 +1346,7 @@ $$
 `r format_value_cz(r2_priklad, digits = 3, math = TRUE)`.
 $$
 
-Tento podíl nazýváme `r render_glossary_term("r2", display = "koeficient determinace R²")` (**coefficient of determination, R-squared**). Obecně jej zapíšeme:
+Tento podíl nazýváme **`r render_glossary_term("r2", display = "koeficient determinace R²")`** (*coefficient of determination, R-squared*). Obecně jej zapíšeme:
 
 $$
 R^2 =
@@ -1145,7 +1355,14 @@ R^2 =
 {SS_{\mathrm{total}}}.
 $$
 
-Zkratka $SS$ znamená „součet čtverců“. $SS_{\mathrm{res}}$ je součet čtverců residuí od odhadnutého modelu. $SS_{\mathrm{total}}$ je součet čtverců odchylek pozorované `r render_glossary_term("odezva", display = "odezvy")` od jejího `r render_glossary_term("prumer", display = "průměru")`.
+Zkratka $SS$ znamená „součet čtverců“. $SS_{\mathrm{res}}$ je součet čtverců residuí od odhadnutého modelu. $SS_{\mathrm{total}}$ je součet čtverců odchylek pozorované `r render_glossary_term("odezva", display = "odezvy")` od jejího `r render_glossary_term("prumer", display = "průměru")`, tedy RSS nulového modelu.
+
+U modelu s interceptem leží R² mezi dvěma mezemi:
+
+- **R² = 0**, když je RSS stejně velké jako celkový součet čtverců. Model se pak k bodům nepřiblíží víc než nulový model, tedy vodorovná přímka v průměrné výšce, a nezachytí žádnou část variability.
+- **R² = 1**, když je RSS nulové. Všechny body pak leží přesně na přímce a v residuích nezůstane žádná variabilita.
+
+Přímka pro šest stromů s R² = `r format_value_cz(r2_priklad, digits = 3)` leží mezi těmito mezemi blíž k jedné: residua jsou mnohem kratší než odchylky od průměru, ale nejsou nulová.
 
 ```{r}
 #| label: pripravit-cviceni-r2
@@ -1165,7 +1382,9 @@ r2_cviceni <-
 Kdyby $SS_{\mathrm{total}} = `r format_value_cz(ss_total_cviceni, digits = 0, math = TRUE)`$ a $SS_{\mathrm{res}} = `r format_value_cz(ss_res_cviceni, digits = 0, math = TRUE)`$, jaké by bylo R²? Napište také jednu větu o tom, co by takový výsledek říkal o odezvě.
 :::
 
+::: {.box-result collapse="true" title="Možná odpověď"}
 R² by bylo $1 - `r format_value_cz(ss_res_cviceni, digits = 0, math = TRUE)`/`r format_value_cz(ss_total_cviceni, digits = 0, math = TRUE)` = `r format_value_cz(r2_cviceni, digits = 2, math = TRUE)`$. Model by tedy v datech zachytil `r format_value_cz(100 * r2_cviceni, digits = 0)` % variability odezvy kolem jejího průměru.
+:::
 
 ## Dostaneme stejné R² také ze `summary()`?
 
@@ -1217,7 +1436,29 @@ R^2 =
 `r format_value_cz(r2_spolecny_vypocet, digits = 3, math = TRUE)`.
 $$
 
-Stejnou hodnotu vrátí také `summary(mod_spolecny)$r.squared`: `r format_value_cz(r2_spolecny_summary, digits = 3)`. Výpis tedy nepřináší jinou definici; pouze za nás provede tentýž výpočet.
+Stejnou hodnotu najdeme ve výstupu `summary()`, který jsme viděli na začátku lekce:
+
+```{r}
+#| label: najit-r2-v-souhrnu
+#| echo: true
+#| eval: true
+
+# Úplný souhrn společné přímky
+summary(object = mod_spolecny)
+```
+
+R² stojí v předposledním řádku výpisu, hned za textem `Multiple R-squared:`. R ho vypíše na čtyři desetinná místa s desetinnou tečkou; v češtině jde o hodnotu `r format_value_cz(r2_spolecny_summary, digits = 4)`. Na stejném řádku za ním stojí `Adjusted R-squared`, ke kterému se dostaneme později. Pokud chceme jen samotné R², vybereme ho z výsledku `summary()` přímo:
+
+```{r}
+#| label: vybrat-r2-ze-souhrnu
+#| echo: true
+#| eval: true
+
+# Vybereme jen R² ze souhrnu modelu
+summary(object = mod_spolecny)$r.squared
+```
+
+Výpis tedy nepřináší jinou definici; pouze za nás provede tentýž výpočet.
 
 ## Co nám R² říká — a co ne?
 
@@ -1238,11 +1479,13 @@ Vyberte a zdůvodněte jednu možnost:
 - **C:** R² vyjadřuje pravděpodobnost, že je model pravdivý.
 :::
 
+::: {.box-result collapse="true" title="Možná odpověď"}
 Obhajitelná je možnost **B**: R² vyjadřuje podíl zachycené variability odezvy v datech použitých k odhadu modelu.
+:::
 
 ## Proč R² po přidání členu neklesne?
 
-Stejný výpočet `r render_glossary_term("r2", display = "R²")` můžeme použít pro všechny tři kandidáty na všech `r nrow(data_stromy)` stromech. `r render_glossary_term("kandidatni-model", display = "Kandidátní modely")` jsou vnořené: složitější model vždy obsahuje všechny možnosti jednoduššího modelu a přidává další `r render_glossary_term("parametry-modelu", display = "koeficienty")`. Při odhadu `r render_glossary_term("metoda-nejmensich-ctvercu", display = "metodou nejmenších čtverců")` tedy může složitější model zopakovat jednodušší řešení, nebo `r render_glossary_term("soucet-ctvercu-residui", display = "součet čtverců residuí (RSS)")` ještě zmenšit.
+Stejný výpočet `r render_glossary_term("r2", display = "R²")` můžeme použít pro všech pět kandidátů na všech `r nrow(data_stromy)` stromech. Některé `r render_glossary_term("kandidatni-model", display = "kandidátní modely")` jsou **`r render_glossary_term("vnorene-modely", display = "vnořené")`**: složitější model obsahuje všechny možnosti jednoduššího modelu a přidává další `r render_glossary_term("parametry-modelu", display = "koeficienty")`. Vnořenou řadu tvoří jediný průměr, společná přímka, posun mezi druhy a různé sklony, protože každý z nich přidá k předchozímu jeden člen. Druhou vnořenou řadu tvoří jediný průměr, průměry druhů a posun mezi druhy. Při odhadu `r render_glossary_term("metoda-nejmensich-ctvercu", display = "metodou nejmenších čtverců")` může složitější z vnořených modelů zopakovat jednodušší řešení, nebo `r render_glossary_term("soucet-ctvercu-residui", display = "součet čtverců residuí (RSS)")` ještě zmenšit.
 
 ```{r}
 #| label: pripravit-porovnani-modelu
@@ -1251,17 +1494,14 @@ Stejný výpočet `r render_glossary_term("r2", display = "R²")` můžeme použ
 
 list_modely <-
   list(
+    mod_nulovy,
     mod_spolecny,
+    mod_druh,
     mod_aditivni,
     mod_interakce
   )
 
-vec_nazvy_modelu <-
-  c(
-    "Společná přímka",
-    "Posun mezi druhy",
-    "Různé sklony"
-  )
+vec_nazvy_modelu <- vec_nazvy_kandidatu
 
 data_porovnani_modelu <-
   data.frame(
@@ -1291,6 +1531,34 @@ data_porovnani_modelu <-
       }
     )
   )
+
+# Named R² for the text
+vec_r2 <-
+  rlang::set_names(
+    data_porovnani_modelu$r2,
+    data_porovnani_modelu$model
+  )
+
+vec_pocet_koeficientu <-
+  rlang::set_names(
+    data_porovnani_modelu$pocet_koeficientu,
+    data_porovnani_modelu$model
+  )
+
+# The text says: R² never falls along both nested chains, while the
+#   species model has more coefficients but a lower R² than the common line
+stopifnot(
+  !is.unsorted(
+    vec_r2[c(
+      "Jediný průměr", "Společná přímka", "Posun mezi druhy", "Různé sklony"
+    )]
+  ),
+  !is.unsorted(
+    vec_r2[c("Jediný průměr", "Průměry druhů", "Posun mezi druhy")]
+  ),
+  vec_pocet_koeficientu[["Průměry druhů"]] > vec_pocet_koeficientu[["Společná přímka"]],
+  vec_r2[["Průměry druhů"]] < vec_r2[["Společná přímka"]]
+)
 ```
 
 ```{r}
@@ -1315,26 +1583,32 @@ knitr::kable(
     "Součet čtverců residuí (RSS)",
     "R²"
   ),
-  caption = "Při přidávání koeficientů součet čtverců residuí (RSS) klesá a R² roste."
+  caption = "Součet čtverců residuí (RSS) a R² pěti kandidátů. Mezi vnořenými modely RSS po přidání členu neroste a R² neklesá."
 )
 ```
 
+Ve vnořené řadě jediný průměr → společná přímka → posun mezi druhy → různé sklony roste R² z `r format_value_cz(vec_r2[["Jediný průměr"]], digits = 0)` přes `r format_value_cz(vec_r2[["Společná přímka"]], digits = 3)` a `r format_value_cz(vec_r2[["Posun mezi druhy"]], digits = 3)` na `r format_value_cz(vec_r2[["Různé sklony"]], digits = 3)`. V řadě jediný průměr → průměry druhů → posun mezi druhy roste z `r format_value_cz(vec_r2[["Jediný průměr"]], digits = 0)` přes `r format_value_cz(vec_r2[["Průměry druhů"]], digits = 3)` na `r format_value_cz(vec_r2[["Posun mezi druhy"]], digits = 3)`.
+
+Průměry druhů ale odhadují `r vec_pocet_koeficientu[["Průměry druhů"]]` koeficienty, tedy víc než společná přímka (`r vec_pocet_koeficientu[["Společná přímka"]]`), a přesto mají mnohem nižší R². Tyto dva modely nejsou vnořené, protože každý obsahuje jiný prediktor. Pravidlo, že R² po přidání členu neklesne, proto platí jen mezi vnořenými modely, ne mezi jakýmikoli dvěma modely s různým počtem koeficientů.
+
 ::: {.box-warning title="Vyšší R² není automatické vítězství"}
-Nejpružnější kandidát získává nejvyšší R² už proto, že má více možností přiblížit se stejným pozorováním. Samotné R² neumí rozhodnout, zda malé zlepšení shody stojí za další koeficienty.
+Nejpružnější z vnořených kandidátů získává nejvyšší R² už proto, že má více možností přiblížit se stejným pozorováním. Samotné R² neumí rozhodnout, zda malé zlepšení shody stojí za další koeficienty.
 :::
 
 ::: {.box-question title="Co udělá zbytečný člen?"}
 Představte si, že do modelu přidáme `r render_glossary_term("prediktor", display = "prediktor")`, který téměř nic nepřinese. Může R² klesnout? Dokazuje jeho případné zvýšení, že je nový model užitečnější?
 :::
 
-R² nemůže klesnout, protože rozšířený model může vždy zopakovat odhady jednoduššího modelu. Případné zvýšení však samo nedokazuje, že jsou nové koeficienty užitečné.
+::: {.box-result collapse="true" title="Možná odpověď"}
+R² nemůže klesnout, protože rozšířený model může vždy zopakovat odhady jednoduššího modelu, ze kterého vznikl. Případné zvýšení však samo nedokazuje, že jsou nové koeficienty užitečné.
+:::
 
 ## Které koeficienty jednotlivé modely odhadují?
 
 Počet `r render_glossary_term("parametry-modelu", display = "koeficientů")` není abstraktní číslo. Každý z nich odpovídá konkrétní části modelu: `r render_glossary_term("intercept", display = "interceptu")`, `r render_glossary_term("sklon", display = "sklonu")` nebo rozdílu mezi druhy.
 
 ::: {.box-question title="Přiřaďte koeficienty k modelům"}
-Než se podíváte na následující seznam, rozhodněte, který model potřebuje pouze intercept a jeden sklon, který přidává rozdíly druhů a který navíc přidává rozdíly ve sklonech.
+Než se podíváte na následující seznam, rozhodněte, který model potřebuje jen intercept, který intercept a jeden sklon, který intercept a rozdíly druhů, který spojí sklon s rozdíly druhů a který navíc přidá rozdíly ve sklonech.
 :::
 
 ```{r}
@@ -1352,12 +1626,12 @@ vec_radky_koeficientu <-
 
       n_koeficientu <- length(nazvy_koeficientu)
 
-      # Czech plural: 2-4 koeficienty, 5 and more koeficientů
+      # Czech plural: 1 koeficient, 2-4 koeficienty, 5 and more koeficientů
       slovo_koeficient <-
-        dplyr::if_else(
-          condition = n_koeficientu %in% 2:4,
-          true = "koeficienty",
-          false = "koeficientů"
+        dplyr::case_when(
+          n_koeficientu == 1 ~ "koeficient",
+          n_koeficientu %in% 2:4 ~ "koeficienty",
+          .default = "koeficientů"
         )
 
       paste0(
@@ -1387,7 +1661,7 @@ cat(
 )
 ```
 
-Společná přímka má intercept a jeden sklon. Posun mezi druhy přidává dva rozdíly druhů vůči `r render_glossary_term("referencni-skupina", display = "referenčnímu druhu")`. Různé sklony navíc přidávají dva rozdíly ve sklonech. Právě tyto konkrétní možnosti navíc mohou zlepšit shodu s daty.
+Jediný průměr má jen intercept, tedy průměrnou výšku. Společná přímka má intercept a jeden sklon. Průměry druhů mají intercept a dva rozdíly druhů vůči `r render_glossary_term("referencni-skupina", display = "referenčnímu druhu")`, ale žádný sklon. Posun mezi druhy spojuje sklon s oběma rozdíly druhů. Různé sklony navíc přidávají dva rozdíly ve sklonech. Právě tyto konkrétní možnosti navíc mohou zlepšit shodu s daty.
 
 ## Stačí zlepšení R² na další koeficienty?
 
@@ -1416,6 +1690,11 @@ faktor_upravy_aditivni <-
     nobs(object = mod_aditivni) -
     length(coef(object = mod_aditivni))
   )
+
+# The text says: adjusted R² of the species model is almost zero
+stopifnot(
+  summary(object = mod_druh)$adj.r.squared < 0.05
+)
 ```
 
 **`r render_glossary_term("adjustovane-r2", display = "Adjustované R²")` (adjusted R-squared)** se ptá, zda je nárůst obyčejného `r render_glossary_term("r2", display = "R²")` dostatečně velký vzhledem ke dvěma dalším údajům:
@@ -1423,21 +1702,21 @@ faktor_upravy_aditivni <-
 - $n$ je počet `r render_glossary_term("pozorovani", display = "pozorování")` použitých k odhadu modelu;
 - $k$ je počet odhadovaných regresních `r render_glossary_term("parametry-modelu", display = "koeficientů")` **včetně `r render_glossary_term("intercept", display = "interceptu")`**.
 
-V našich datech mají všechny modely stejné $n = `r nrow(data_stromy)`$, ale postupně odhadují `r paste(data_porovnani_modelu$pocet_koeficientu, collapse = ", ")` koeficientů. Pro posun mezi druhy známe:
+V našich datech mají všechny modely stejné $n = `r nrow(data_stromy)`$, ale odhadují `r paste(head(data_porovnani_modelu$pocet_koeficientu, -1), collapse = ", ")` a `r tail(data_porovnani_modelu$pocet_koeficientu, 1)` koeficientů. Pro posun mezi druhy známe:
 
 - obyčejné R² = `r format_value_cz(summary(mod_aditivni)$r.squared, digits = 3)`;
 - počet pozorování $n = `r nobs(mod_aditivni)`$;
 - počet regresních koeficientů $k = `r length(coef(mod_aditivni))`$.
 
-Úprava vychází z podílu `r render_glossary_term("variabilita", display = "variability")`, který obyčejné R² nezachytilo. Tento podíl zvětší podle počtu pozorování a koeficientů:
+Úprava vychází z podílu `r render_glossary_term("variabilita", display = "variability")`, který obyčejné R² nezachytilo. Tento podíl zvětší podle počtu pozorování a koeficientů; zkráceně tomu říkáme úprava za počet koeficientů:
 
 $$
 \text{adjustované R²} =
 1 -
 \left(
-\text{podíl variability nezachycený modelem}
+\text{nezachycený podíl variability}
 \times
-\text{úprava za počet pozorování a koeficientů}
+\text{úprava za počet koeficientů}
 \right).
 $$
 
@@ -1484,7 +1763,9 @@ Faktor $\frac{n - 1}{n - k}$ je při přidání koeficientů větší. Pokud nov
 Ve výpočtu výše najděte část popisující shodu modelu, velikost datového souboru a počet odhadovaných koeficientů. Která část se změní, když přidáme `r render_glossary_term("interakce-predikatoru", display = "interakci")`?
 :::
 
+::: {.box-result collapse="true" title="Možná odpověď"}
 Shodu vyjadřuje $1-R^2$, velikost datového souboru představuje $n$ a počet koeficientů představuje $k$. Po přidání interakce se změní R² i $k$; počet pozorování $n$ zůstane stejný.
+:::
 
 ## Kdy může adjustované R² klesnout?
 
@@ -1512,27 +1793,42 @@ knitr::kable(
     "R²",
     "Adjustované R²"
   ),
-  caption = "Obyčejné R² vždy roste, ale adjustované R² může po přidání málo užitečných koeficientů klesnout."
+  caption = "Obyčejné R² mezi vnořenými modely neklesá, ale adjustované R² může po přidání málo užitečných koeficientů klesnout."
 )
 ```
 
 Přechod od posunu mezi druhy k různým sklonům přidá dva sklony. Obyčejné R² se zvýší z `r format_value_cz(summary(mod_aditivni)$r.squared, digits = 3)` na `r format_value_cz(summary(mod_interakce)$r.squared, digits = 3)`, ale `r render_glossary_term("adjustovane-r2", display = "adjustované R²")` klesne z `r format_value_cz(summary(mod_aditivni)$adj.r.squared, digits = 3)` na `r format_value_cz(summary(mod_interakce)$adj.r.squared, digits = 3)`. Zisk ve shodě je pro tuto úpravu příliš malý.
 
-::: {.box-question title="Předpověď před výsledkem"}
+Úprava za počet koeficientů je vidět i u průměrů druhů. Jejich obyčejné R² `r format_value_cz(summary(mod_druh)$r.squared, digits = 3)` se po úpravě za dva koeficienty druhu zmenší na `r format_value_cz(summary(mod_druh)$adj.r.squared, digits = 3)`, tedy téměř na nulu: samotný druh stromu popisuje výšky sotva lépe než jediný průměr.
+
+::: {.box-question title="Co čekáte?"}
 Kdyby nový koeficient téměř nezměnil residua, co se stane s obyčejným a adjustovaným R²? Vysvětlete obě odpovědi pomocí jejich výpočtu.
 :::
 
+::: {.box-result collapse="true" title="Možná odpověď"}
 Obyčejné R² se nezmenší, protože RSS se po přidání koeficientu nemůže zvětšit. Adjustované R² však pravděpodobně klesne: téměř stejný nezachycený podíl se násobí větší úpravou za počet koeficientů.
+:::
 
 ## Jak vyvážit shodu a jednoduchost modelu?
 
-`r render_glossary_term("r2", display = "R²")` hodnotí shodu s pozorovanými daty, ale nezvýhodňuje jednodušší vysvětlení. Při `r render_glossary_term("porovnani-modelu", display = "porovnání modelů")` proto používáme také **`r render_glossary_term("princip-uspornosti", display = "princip úspornosti")` (parsimony)**: složitější model má být upřednostněn jen tehdy, když přinese dostatečné zlepšení shody.
+Kandidáty zatím umíme posoudit dvěma způsoby. **Okem** porovnáváme, jak blízko procházejí přímky body a zda v `r render_glossary_term("residuum", display = "residuích")` zůstává vzor. **Podle shody** porovnáváme `r render_glossary_term("r2", display = "R²")`, tedy jakou část `r render_glossary_term("variabilita", display = "variability")` model zachytil. R² ale nezvýhodňuje jednodušší vysvětlení, a mezi vnořenými modely proto vždy vyhraje ten nejsložitější.
+
+Třetí způsob proto přidává k shodě i složitost modelu. Patří sem `r render_glossary_term("adjustovane-r2", display = "adjustované R²")`, které obyčejné R² upravuje podle počtu koeficientů, a `r render_glossary_term("aic", display = "AIC")`, které ukážeme v další části. AIC je úplně jiný přístup než R²: nevychází z podílu zachycené variability, ale z toho, jak pravděpodobná by byla pozorovaná data, kdyby model platil, a za každou odhadovanou veličinu přičítá penalizaci. Oba přístupy spojuje **`r render_glossary_term("princip-uspornosti", display = "princip úspornosti")` (parsimony)**: složitější model má být upřednostněn jen tehdy, když přinese dostatečné zlepšení shody.
+
+| Způsob posouzení | Co sleduje | Zohledňuje složitost? |
+|---|---|---|
+| Okem: přímky a residua | Jak blízko leží body k přímkám a zda residua tvoří vzor | Jen úsudkem |
+| R² | Podíl zachycené variability odezvy | Ne |
+| Adjustované R² | Podíl zachycené variability po úpravě za počet koeficientů | Ano |
+| AIC | Shodu modelu s daty a penalizaci za každou odhadovanou veličinu | Ano |
 
 ::: {.box-question title="Kdy stojí složitost za to?"}
 Posun mezi druhy a různé sklony popisují stromy téměř stejně dobře (R² `r format_value_cz(summary(object = mod_aditivni)$r.squared, digits = 3)` a `r format_value_cz(summary(object = mod_interakce)$r.squared, digits = 3)`). První model potřebuje `r length(coef(object = mod_aditivni))` `r render_glossary_term("parametry-modelu", display = "koeficienty")`, druhý `r length(coef(object = mod_interakce))`. Který byste předběžně upřednostnili a jakou další informaci byste chtěli znát?
 :::
 
+::: {.box-result collapse="true" title="Možná odpověď"}
 Předběžně bychom upřednostnili jednodušší model. Potřebujeme však posoudit, zda malé zlepšení shody složitějšího modelu vyváží `r length(coef(object = mod_interakce)) - length(coef(object = mod_aditivni))` koeficienty navíc.
+:::
 
 ## Jak AIC vyjadřuje úspornost modelu?
 
@@ -1562,6 +1858,10 @@ nejnizsi_aic <-
 data_porovnani_modelu$rozdil_od_minima_aic <-
   data_porovnani_modelu$aic -
   nejnizsi_aic
+
+# Worked example: the common line
+index_spolecna <-
+  which(data_porovnani_modelu$model == "Společná přímka")
 ```
 
 Hodnotu `r render_glossary_term("aic", display = "AIC")` jednoho modelu získáme přímo funkcí `AIC()`:
@@ -1591,11 +1891,11 @@ $$
 \text{nejnižší AIC v sadě}.
 $$
 
-Pro společnou přímku dosadíme její AIC a nejnižší AIC ze tří kandidátů:
+Pro společnou přímku dosadíme její AIC a nejnižší AIC z pěti kandidátů:
 
 $$
 \text{rozdíl od nejnižšího AIC} =
-`r format_value_cz(data_porovnani_modelu$aic[1], digits = 2, math = TRUE)` -
+`r format_value_cz(data_porovnani_modelu$aic[index_spolecna], digits = 2, math = TRUE)` -
 `r format_value_cz(nejnizsi_aic, digits = 2, math = TRUE)`.
 $$
 
@@ -1603,7 +1903,7 @@ Po odečtení dostaneme:
 
 $$
 \text{rozdíl od nejnižšího AIC} =
-`r format_value_cz(data_porovnani_modelu$rozdil_od_minima_aic[1], digits = 2, math = TRUE)`.
+`r format_value_cz(data_porovnani_modelu$rozdil_od_minima_aic[index_spolecna], digits = 2, math = TRUE)`.
 $$
 
 Tento rozdíl se často označuje jako **`r render_glossary_term("delta-aic", display = "ΔAIC (delta AIC)")`**.
@@ -1641,10 +1941,12 @@ knitr::kable(
 ```
 
 ::: {.box-question title="Proč nestačí jedno číslo?"}
-Kolega oznámí: „Můj model má AIC 395, takže je dobrý.“ Jaká informace chybí, abyste mohli jeho tvrzení posoudit?
+Kolega oznámí: „Můj model má AIC 512, takže je dobrý.“ Jaká informace chybí, abyste mohli jeho tvrzení posoudit?
 :::
 
+::: {.box-result collapse="true" title="Možná odpověď"}
 Chybí AIC dalších modelů odhadnutých pro stejnou odezvu a stejná pozorování. Kandidáty porovnávají rozdíly mezi těmito hodnotami, ne jedna hodnota sama.
+:::
 
 ::: {.box-warning title="Nejlepší kandidát nemusí být dobrý model"}
 Porovnání vybírá nejlépe podporovaný model **pouze z modelů, které jsme zařadili do kandidátní sady**. Neříká, že je tento model obecně dobrý ani že jsme našli nejlepší možný popis dat. Jiný model, který jsme vůbec neposuzovali, může stejná data popsat podstatně lépe.
@@ -1660,7 +1962,7 @@ U modelu z `lm()` se kromě regresních `r render_glossary_term("parametry-model
 #| echo: true
 #| eval: true
 
-# Nesoulad s daty: −2 × logaritmus věrohodnosti modelu
+# Nesoulad s daty: -2 * logaritmus věrohodnosti modelu
 nesoulad_spolecny <-
   -2 * as.numeric(logLik(object = mod_spolecny))
 
@@ -1693,32 +1995,172 @@ knitr::kable(
       "pocet_koeficientu",
       "r2",
       "adjustovane_r2",
-      "aic"
+      "aic",
+      "rozdil_od_minima_aic"
     )
   ],
-  digits = c(0, 0, 3, 3, 2),
+  digits = c(0, 0, 3, 3, 2, 2),
   col.names = c(
     "Kandidátní model",
     "Počet koeficientů",
     "R²",
     "Adjustované R²",
-    "AIC"
+    "AIC",
+    "ΔAIC"
   ),
   caption = "Tři různé souhrny stejné, předem definované sady kandidátních modelů."
+)
+
+# The text says: highest R² for different slopes, highest adjusted R²
+#   and lowest AIC for the additive model, and both models without the
+#   diameter behind all models with it on all three measures
+vec_bez_prumeru <- c("Jediný průměr", "Průměry druhů")
+data_s_prumerem <-
+  data_porovnani_modelu[!data_porovnani_modelu$model %in% vec_bez_prumeru, ]
+data_bez_prumeru <-
+  data_porovnani_modelu[data_porovnani_modelu$model %in% vec_bez_prumeru, ]
+
+vec_modely_tabulky <- data_porovnani_modelu$model
+
+stopifnot(
+  vec_modely_tabulky[which.max(data_porovnani_modelu$r2)] ==
+    "Různé sklony",
+  vec_modely_tabulky[which.max(data_porovnani_modelu$adjustovane_r2)] ==
+    "Posun mezi druhy",
+  vec_modely_tabulky[which.min(data_porovnani_modelu$aic)] ==
+    "Posun mezi druhy",
+  max(data_bez_prumeru$r2) < min(data_s_prumerem$r2),
+  max(data_bez_prumeru$adjustovane_r2) < min(data_s_prumerem$adjustovane_r2),
+  min(data_bez_prumeru$aic) > max(data_s_prumerem$aic)
 )
 ```
 
 ::: {.box-question title="Čtěte tabulku jako argument"}
-Který model má nejvyšší `r render_glossary_term("r2", display = "R²")`? Který má nejvyšší adjustované R² a nejnižší `r render_glossary_term("aic", display = "AIC")`? Vysvětlete neshodu pomocí toho, jak každá míra zachází se shodou a složitostí, ne jako tři rovnocenné hlasy o tom, který model je „pravdivý“.
+Který model má nejvyšší `r render_glossary_term("r2", display = "R²")`? Který má nejvyšší `r render_glossary_term("adjustovane-r2", display = "adjustované R²")` a nejnižší `r render_glossary_term("aic", display = "AIC")`? Vysvětlete neshodu pomocí toho, jak každá míra zachází se shodou a složitostí, ne jako tři rovnocenné hlasy o tom, který model je „pravdivý“.
 :::
 
-Různé sklony mají nejvyšší R², protože mají nejvíce možností přizpůsobit se datům. Posun mezi druhy má nejvyšší `r render_glossary_term("adjustovane-r2", display = "adjustované R²")` a nejnižší AIC, protože dodatečné `r render_glossary_term("sklon", display = "sklony")` modelu Různé sklony nepřinesly dostatečné zlepšení shody. Žádná z těchto hodnot neudává pravděpodobnost, že je model pravdivý.
+::: {.box-result collapse="true" title="Možná odpověď"}
+Různé sklony mají nejvyšší R², protože mají nejvíce možností přizpůsobit se datům. Posun mezi druhy má nejvyšší adjustované R² a nejnižší AIC, protože dodatečné `r render_glossary_term("sklon", display = "sklony")` modelu Různé sklony nepřinesly dostatečné zlepšení shody. Oba modely bez průměru kmene zaostávají podle všech tří měr. Žádná z těchto hodnot neudává pravděpodobnost, že je model pravdivý.
+:::
+
+## Které prediktory model potřebuje?
+
+Na začátku lekce jsme se ptali, jaké informace potřebujeme k predikci výšky stromu. Na tuto otázku jsme už vlastně odpověděli. Každý kandidát v sadě obsahuje jinou kombinaci `r render_glossary_term("prediktor", display = "prediktorů")`: žádný prediktor, jen průměr kmene, jen druh stromu, oba, nebo oba s interakcí. Když mezi kandidáty vybíráme, rozhodujeme tedy zároveň o tom, které prediktory model potřebuje. Porovnání kandidátních modelů proto můžeme číst také jako **`r render_glossary_term("vyber-prediktoru", display = "výběr prediktorů")`**.
+
+```{r}
+#| label: pripravit-vyber-prediktoru
+#| echo: false
+
+vec_adj_r2 <-
+  rlang::set_names(
+    data_porovnani_modelu$adjustovane_r2,
+    data_porovnani_modelu$model
+  )
+
+vec_aic <-
+  rlang::set_names(
+    data_porovnani_modelu$aic,
+    data_porovnani_modelu$model
+  )
+
+# AIC differences of the pairs that differ by one predictor or term
+pokles_aic_prumer_samotny <-
+  vec_aic[["Jediný průměr"]] - vec_aic[["Společná přímka"]]
+pokles_aic_prumer_s_druhem <-
+  vec_aic[["Průměry druhů"]] - vec_aic[["Posun mezi druhy"]]
+narust_aic_druh_samotny <-
+  vec_aic[["Průměry druhů"]] - vec_aic[["Jediný průměr"]]
+pokles_aic_druh_s_prumerem <-
+  vec_aic[["Společná přímka"]] - vec_aic[["Posun mezi druhy"]]
+narust_aic_interakce <-
+  vec_aic[["Různé sklony"]] - vec_aic[["Posun mezi druhy"]]
+
+# Residual standard deviation without and with the diameter
+sigma_druh <- sigma(object = mod_druh)
+sigma_aditivni <- sigma(object = mod_aditivni)
+
+# Species shifts at the same diameter in the additive model
+vec_posuny_druhu <- coef(object = mod_aditivni)[-(1:2)]
+
+# The text says: diameter lowers AIC in both pairs, species alone raises
+#   it, species after diameter lowers it, the interaction raises AIC and
+#   lowers adjusted R²
+stopifnot(
+  pokles_aic_prumer_samotny > 0,
+  pokles_aic_prumer_s_druhem > 0,
+  narust_aic_druh_samotny > 0,
+  pokles_aic_druh_s_prumerem > 0,
+  narust_aic_interakce > 0,
+  vec_adj_r2[["Různé sklony"]] < vec_adj_r2[["Posun mezi druhy"]],
+  sigma_aditivni < sigma_druh / 2,
+  all(vec_posuny_druhu < 0),
+  levels(data_stromy$druh_stromu)[1] == "Pinus monticola"
+)
+```
+
+Odpověď najdeme v tabulce z předchozí části. Stačí v ní porovnat dvojice kandidátů, které se liší jen jedním prediktorem nebo členem:
+
+- **Průměr kmene** model potřebuje. Společná přímka má AIC o `r format_value_cz(pokles_aic_prumer_samotny, digits = 1)` nižší než jediný průměr a posun mezi druhy o `r format_value_cz(pokles_aic_prumer_s_druhem, digits = 1)` nižší než průměry druhů. Ať model druh obsahuje, nebo ne, bez průměru kmene se neobejde.
+- **Druh stromu** pomůže jen spolu s průměrem kmene. Průměry druhů mají AIC dokonce o `r format_value_cz(narust_aic_druh_samotny, digits = 2)` vyšší než jediný průměr, ale posun mezi druhy má AIC o `r format_value_cz(pokles_aic_druh_s_prumerem, digits = 2)` nižší než společná přímka.
+- **Interakci**, tedy rozdílné sklony druhů, model nepotřebuje. Různé sklony mají AIC o `r format_value_cz(narust_aic_interakce, digits = 2)` vyšší a adjustované R² nižší než posun mezi druhy.
+
+Proč druh stromu sám nepomůže? Bez průměru kmene zůstávají v residuích obrovské rozdíly mezi tenkými a tlustými stromy téhož druhu: residuální směrodatná odchylka průměrů druhů je `r format_value_cz(sigma_druh, digits = 1)` m. Rozdíl mezi druhy se v nich ztratí. Když model průměr kmene zná, typické residuum klesne na `r format_value_cz(sigma_aditivni, digits = 1)` m a rozdíl mezi druhy už vynikne: *Pinus ponderosa* a *Pseudotsuga menziesii* jsou při stejném průměru kmene o `r format_value_cz(min(abs(vec_posuny_druhu)), digits = 1)` až `r format_value_cz(max(abs(vec_posuny_druhu)), digits = 1)` m nižší než *Pinus monticola*. Stejně jako v lekci o více prediktorech proto čteme účinek druhu **při stejném průměru kmene**.
+
+Výběr prediktorů tedy není nová metoda, ale jiný pohled na stejné porovnání kandidátů. Platí pro něj i stejná pravidla. Modely s prediktorem a bez něj sestavíme předem podle biologické otázky, porovnáváme je na stejné odezvě a stejných pozorováních a nerozhoduje o nich jediné číslo. Přínos prediktoru navíc nelze posoudit odděleně, protože závisí na tom, které další prediktory model obsahuje. Proto porovnáváme celé modely, ne jednotlivé prediktory vytržené z modelu.
+
+::: {.box-data title="Doplňující: Dopředný výběr prediktorů" collapse="true"}
+V praxi se často používá **dopředný výběr prediktorů** (*forward selection*), jedna z forem krokového výběru (*stepwise selection*). Začíná u nulového modelu a v každém kroku přidá ten prediktor nebo člen, který nejvíce zlepší zvolené kritérium, například nejvíce sníží AIC nebo má nejmenší `r render_glossary_term("p-hodnota", display = "p-hodnotu")`. Skončí, když už žádný další člen kritérium nezlepší. V R tento postup provádí například funkce `step()`. Je velmi rozšířený: ve třech ekologických a etologických časopisech z roku 2004 použilo některou formu krokového výběru 57 % studií s vícenásobnou regresí ([Whittingham a kol. 2006](https://doi.org/10.1111/j.1365-2656.2006.01141.x)).
+
+```{r}
+#| label: spocitat-dopredny-vyber
+#| echo: false
+
+# Forward selection by AIC through the lesson's candidates, step by step
+aic_krok_1_prumer <- vec_aic[["Společná přímka"]]
+aic_krok_1_druh <- vec_aic[["Průměry druhů"]]
+aic_krok_2_druh <- vec_aic[["Posun mezi druhy"]]
+aic_krok_3_interakce <- vec_aic[["Různé sklony"]]
+
+# The steps below hold only if: diameter beats species in step 1, species
+#   lowers AIC in step 2, and the interaction raises it in step 3
+stopifnot(
+  aic_krok_1_prumer < aic_krok_1_druh,
+  aic_krok_1_prumer < vec_aic[["Jediný průměr"]],
+  aic_krok_2_druh < aic_krok_1_prumer,
+  aic_krok_3_interakce > aic_krok_2_druh
+)
+```
+
+U našich stromů by dopředný výběr podle AIC postupoval takto:
+
+1. K nulovému modelu (AIC `r format_value_cz(vec_aic[["Jediný průměr"]], digits = 1)`) přidá průměr kmene (AIC `r format_value_cz(aic_krok_1_prumer, digits = 1)`), protože druh by AIC zvýšil (`r format_value_cz(aic_krok_1_druh, digits = 1)`).
+2. Ke společné přímce přidá druh stromu; AIC klesne na `r format_value_cz(aic_krok_2_druh, digits = 1)`.
+3. Interakci nepřidá, protože by AIC zvýšila na `r format_value_cz(aic_krok_3_interakce, digits = 1)`, a skončí u posunu mezi druhy.
+
+Tady tedy dojde ke stejnému modelu jako naše porovnání. Přesto ho v tomto kurzu nedoporučujeme. Statistická literatura na jeho problémy upozorňuje už dlouho:
+
+- **Model vybírá algoritmus, ne biologická otázka.** Kandidáti nejsou určeni předem; algoritmus zkouší modely podle toho, co právě ukážou data. Burnham a Anderson takové „dolování v datech“ (*data dredging*) důrazně nedoporučují a místo něj doporučují malou, předem sestavenou sadu biologicky zdůvodněných modelů ([Burnham a Anderson 2002](https://doi.org/10.1007/b97636)).
+- **Testy a intervaly vybraného modelu přestanou platit.** Stejná data posloužila k výběru i k testu, takže jde o skryté `r render_glossary_term("mnohonasobne-testovani", display = "mnohonásobné testování")`. V simulacích s prediktory, které s odezvou vůbec nesouvisely, dával krokový výběr „významné“ prediktory mnohem častěji, než odpovídá zvolené `r render_glossary_term("hladina-vyznamnosti", display = "hladině významnosti")` ([Mundry a Nunn 2009](https://doi.org/10.1086/593303)). P-hodnoty a `r render_glossary_term("interval-spolehlivosti", display = "intervaly spolehlivosti")` vybraného modelu proto vypadají přesvědčivěji, než by měly ([Heinze, Wallisch a Dunkler 2018](https://doi.org/10.1002/bimj.201700067)).
+- **Odhady a R² jsou příliš optimistické.** Do modelu se přednostně dostanou prediktory, jejichž účinek v těchto konkrétních datech náhodou vyšel velký. Jejich koeficienty jsou proto nadsazené a R² vychází vyšší, než by bylo v nových datech ([Harrell 2015](https://doi.org/10.1007/978-3-319-19425-7)).
+- **Výsledek je nestabilní.** Malá změna dat, jiný směr postupu (dopředný, nebo zpětný výběr) nebo korelované prediktory mohou vést k jinému modelu. Whittingham a kol. (2006) ukázali na datech o výskytu strnada obecného z několika let, že krokový výběr vybíral v různých letech různé modely.
+- **Zakrývá nejistotu.** Postup vrátí jediný „nejlepší“ model, i když jiné modely mohou být podporované téměř stejně dobře (Whittingham a kol. 2006).
+
+Proto v této lekci sestavujeme kandidáty předem a porovnáváme je jako celek. Pořadí, ve kterém prediktory zkoušíme, pak o výsledku nerozhoduje.
+:::
+
+::: {.box-question title="Kterou informaci potřebuje lesník?"}
+Lesník chce predikovat výšku stromů v novém porostu těchto tří druhů. Které údaje by měl o každém stromu zaznamenat a proč mu nestačí znát jen druh stromu?
+:::
+
+::: {.box-result collapse="true" title="Možná odpověď"}
+Měl by zaznamenat průměr kmene a druh stromu, tedy prediktory modelu Posun mezi druhy s nejnižším AIC. Samotný druh nestačí, protože tenké a tlusté stromy téhož druhu mají velmi rozdílnou výšku; druh pomůže až jako doplněk k průměru kmene. Predikce platí jen pro stromy v rozsahu naměřených průměrů a s výhradami, které ukáže kontrola residuí.
+:::
 
 ## Stačí dobré skóre k tomu, aby byl model dobrý?
 
-Srovnávací skóre nenahrazuje `r render_glossary_term("diagnostika-modelu", display = "diagnostiku modelu")`. U kandidáta podporovaného `r render_glossary_term("adjustovane-r2", display = "adjustovaným R²")` a `r render_glossary_term("aic", display = "AIC")` kontrolujeme vztah `r render_glossary_term("residuum", display = "residuí")` k `r render_glossary_term("odhadnuta-hodnota", display = "odhadnutým hodnotám")`, `r render_glossary_term("qq-graf", display = "Q–Q graf")` a vliv jednotlivých `r render_glossary_term("pozorovani", display = "pozorování")`.
+Srovnávací skóre nenahrazuje `r render_glossary_term("diagnostika-modelu", display = "diagnostiku modelu")`. U kandidáta podporovaného `r render_glossary_term("adjustovane-r2", display = "adjustovaným R²")` a `r render_glossary_term("aic", display = "AIC")` kontrolujeme vztah `r render_glossary_term("residuum", display = "residuí")` k `r render_glossary_term("odhadnuta-hodnota", display = "odhadnutým hodnotám")`, `r render_glossary_term("histogram", display = "histogram")` a `r render_glossary_term("qq-graf", display = "Q–Q graf")` residuí a vliv jednotlivých `r render_glossary_term("pozorovani", display = "pozorování")`.
 
-Do `r render_glossary_term("graf-residui", display = "grafu residuí")` přidáme vyhlazenou křivku, kterou spočítá funkce `lowess()`. Křivka v každém místě grafu sleduje, kde residua v okolí v průměru leží. Nic nového neodhaduje, jen pomáhá vidět vzor, který tvoří body.
+Do `r render_glossary_term("graf-residui", display = "grafu residuí")` přidáme **vyhlazenou křivku**, kterou spočítá funkce `lowess()`. Křivka v každém místě grafu sleduje, kde residua v okolí v průměru leží. Nic nového neodhaduje, jen pomáhá vidět vzor, který tvoří body.
 
 ```{r}
 #| label: zkontrolovat-residua-aditivniho-modelu
@@ -1726,6 +2168,7 @@ Do `r render_glossary_term("graf-residui", display = "grafu residuí")` přidám
 #| eval: true
 #| fig-cap: "Residua modelu Posun mezi druhy podle odhadnuté výšky. Oranžová křivka pouze vyhlazuje průběh bodů, aby byl vzor lépe vidět."
 #| fig-alt: "Residua modelu Posun mezi druhy proti odhadnuté výšce s oranžovou vyhlazenou křivkou. Residua nízkých i nejvyšších odhadnutých výšek leží převážně pod nulou, středně vysokých nad nulou, takže křivka tvoří oblouk."
+#| fig-height: 3.4
 
 # Zkontrolujeme, zda residua leží kolem nuly bez vzoru
 plot(
@@ -1791,7 +2234,7 @@ data_oblouk_residui <-
     .groups = "drop"
   )
 
-# Signed band means of each model as text, e.g. "−5,9; +3,1 a −2,1"
+# Signed band means of each model as text, e.g. "-5,9; +3,1 a -2,1"
 vec_text_oblouk <-
   data_oblouk_residui |>
   dplyr::arrange(model, pasmo) |>
@@ -1816,7 +2259,62 @@ vec_residua_pasem_aditivni <-
   dplyr::pull(prumerne_residuum)
 ```
 
-Residua neleží kolem nuly náhodně. U stromů s odhadnutou výškou pod `r vec_hranice_pasem_m[[1]]` m je průměrné residuum `r format_value_cz(vec_residua_pasem_aditivni[[1]], digits = 1, signed = TRUE)` m, mezi `r vec_hranice_pasem_m[[1]]` a `r vec_hranice_pasem_m[[2]]` m `r format_value_cz(vec_residua_pasem_aditivni[[2]], digits = 1, signed = TRUE)` m a nad `r vec_hranice_pasem_m[[2]]` m `r format_value_cz(vec_residua_pasem_aditivni[[3]], digits = 1, signed = TRUE)` m. Residua tak tvoří **oblouk**: nízké i nejvyšší stromy model nadhodnocuje, středně vysoké podhodnocuje. Přímka tedy nevystihuje tvar vztahu mezi průměrem kmene a výškou; výška s průměrem kmene nejspíš roste stále pomaleji. Ve stejných pásmech mají stejný oblouk i residua společné přímky (průměrná residua `r vec_text_oblouk[["spolecny"]]` m) a modelu s různými sklony (`r vec_text_oblouk[["interakce"]]` m). Oblouk tedy nevyřeší ani druh stromu, ani rozdílné sklony.
+Residua neleží kolem nuly náhodně. U stromů s odhadnutou výškou pod `r vec_hranice_pasem_m[[1]]` m je průměrné residuum `r format_value_cz(vec_residua_pasem_aditivni[[1]], digits = 1, signed = TRUE)` m, mezi `r vec_hranice_pasem_m[[1]]` a `r vec_hranice_pasem_m[[2]]` m `r format_value_cz(vec_residua_pasem_aditivni[[2]], digits = 1, signed = TRUE)` m a nad `r vec_hranice_pasem_m[[2]]` m `r format_value_cz(vec_residua_pasem_aditivni[[3]], digits = 1, signed = TRUE)` m. Residua tak tvoří **oblouk**: nízké i nejvyšší stromy model nadhodnocuje, středně vysoké podhodnocuje. Oblouk je známkou `r render_glossary_term("nelinearita", display = "nelinearity")`: přímka nevystihuje zakřivený tvar vztahu mezi průměrem kmene a výškou; výška s průměrem kmene nejspíš roste stále pomaleji. Ve stejných pásmech mají stejný oblouk i residua společné přímky (průměrná residua `r vec_text_oblouk[["spolecny"]]` m) a modelu s různými sklony (`r vec_text_oblouk[["interakce"]]` m). Oblouk tedy nevyřeší ani druh stromu, ani rozdílné sklony.
+
+```{r}
+#| label: zkontrolovat-rozdeleni-residui-aditivniho-modelu
+#| echo: true
+#| eval: true
+#| fig-cap: "Histogram residuí modelu Posun mezi druhy."
+#| fig-alt: "Histogram residuí modelu Posun mezi druhy: nejvíce stromů je ve dvou skupinách, jedné pod nulou a jedné nad ní, a záporná residua sahají dál od nuly než kladná."
+#| fig-height: 3.8
+
+# Prohlédneme rozdělení residuí stejně jako v minulé lekci
+hist(
+  x = residuals(object = mod_aditivni),
+  col = "#D9D4E7",
+  border = "#2E2E2E",
+  cex.axis = 1.2,
+  cex.lab = 1.2,
+  main = "Histogram residuí",
+  xlab = "Residuum (m)",
+  ylab = "Počet stromů"
+)
+```
+
+```{r}
+#| label: popsat-histogram-residui
+#| echo: false
+
+vec_residua_aditivni <- residuals(object = mod_aditivni)
+
+histogram_residui <-
+  hist(
+    x = vec_residua_aditivni,
+    plot = FALSE
+  )
+
+# The two most frequent bins, described as the two humps of the histogram
+vec_vrcholy_residui <-
+  histogram_residui$mids[
+    order(histogram_residui$counts, decreasing = TRUE)[1:2]
+  ] |>
+  sort()
+
+# Guards for the text: the two humps are separated by a lower bin, one
+#   on each side of zero, and the negative tail reaches further
+index_vrcholy <- match(vec_vrcholy_residui, histogram_residui$mids)
+stopifnot(
+  diff(index_vrcholy) > 1,
+  vec_vrcholy_residui[[1]] < 0,
+  vec_vrcholy_residui[[2]] > 0,
+  min(histogram_residui$counts[index_vrcholy[[1]]:index_vrcholy[[2]]]) <
+    min(histogram_residui$counts[index_vrcholy]),
+  abs(min(vec_residua_aditivni)) > max(vec_residua_aditivni)
+)
+```
+
+Histogram ukazuje totéž z jiné strany. Residua sahají od `r format_value_cz(min(vec_residua_aditivni), digits = 1, signed = TRUE)` do `r format_value_cz(max(vec_residua_aditivni), digits = 1, signed = TRUE)` m, záporná residua tedy sahají dál od nuly. Histogram nemá tvar jednoho souměrného zvonu: nejvíce stromů leží kolem `r format_value_cz(vec_vrcholy_residui[[1]], digits = 0, signed = TRUE)` m a kolem `r format_value_cz(vec_vrcholy_residui[[2]], digits = 0, signed = TRUE)` m. Dvě skupiny odpovídají oblouku: stromy uprostřed rozsahu mají spíše kladná residua, stromy na okrajích spíše záporná.
 
 ```{r}
 #| label: zkontrolovat-normalitu-aditivniho-modelu
@@ -1845,7 +2343,7 @@ qqline(
 
 Body v Q–Q grafu se na obou koncích od přímky odchylují. Část této odchylky může souviset s obloukem: residua, která zanechává nevhodný tvar modelu, nemusí mít `r render_glossary_term("rozdeleni", display = "rozdělení")` předpokládané `r render_glossary_term("linearni-model", display = "lineárním modelem")`.
 
-Zbývá otázka, zda některé pozorování model neovlivňuje neobvykle silně. `r render_glossary_term("cookova-vzdalenost", display = "Cookova vzdálenost")` (*Cook's distance*) shrnuje, jak silně by se odhadnuté hodnoty změnily po vynechání jednoho pozorování. Orientační čára $4/n$ není automatický test; pouze označuje stromy, které si zaslouží bližší kontrolu.
+Zbývá otázka, zda některé pozorování model neovlivňuje neobvykle silně. Stejně jako v minulých lekcích použijeme `r render_glossary_term("cookova-vzdalenost", display = "Cookovu vzdálenost")`: ukazuje, jak silně by se odhadnuté hodnoty změnily po vynechání jednoho pozorování. Orientační čára $4/n$ není automatický test; pouze označuje stromy, které si zaslouží bližší kontrolu.
 
 ```{r}
 #| label: zkontrolovat-vliv-aditivniho-modelu
@@ -1883,32 +2381,30 @@ abline(
 Nad orientační čarou leží `r sum(vec_cookova_vzdalenost > hranice_cook)` pozorování. To není důvod je odstranit; je to důvod vrátit se k jejich měření, biologickému významu a vlivu na závěr.
 
 ::: {.box-question title="Rozhodnutí po kontrole modelu"}
-Podporují graf residuí, Q–Q graf a Cookovy vzdálenosti závěr ze srovnávací tabulky, nebo vyžadují opatrnější formulaci? Uveďte jeden důvod pro zvolený model a jedno omezení.
+Podporují graf residuí, histogram, Q–Q graf a Cookovy vzdálenosti závěr ze srovnávací tabulky, nebo vyžadují opatrnější formulaci? Uveďte jeden důvod pro zvolený model a jedno omezení.
 :::
 
 ::: {.box-result collapse="true" title="Možná odpověď"}
-Srovnávací tabulka podporuje posun mezi druhy jako nejlepšího ze tří kandidátů: zachytí rozdíly mezi druhy a má nejvyšší adjustované R² i nejnižší AIC. Diagnostika ale vyžaduje opatrnější formulaci. Residua tvoří oblouk, takže žádná z přímek nevystihuje tvar vztahu, a Q–Q graf není přímý. Stromy nad čarou $4/n$ je vhodné zkontrolovat, ne automaticky vyřadit.
+Srovnávací tabulka podporuje posun mezi druhy jako nejlepšího z pěti kandidátů: zachytí rozdíly mezi druhy a má nejvyšší adjustované R² i nejnižší AIC. Diagnostika ale vyžaduje opatrnější formulaci. Residua tvoří oblouk (nelinearita), takže žádná z přímek nevystihuje tvar vztahu; histogram residuí nemá tvar jednoho souměrného zvonu a Q–Q graf není přímý. Stromy nad čarou $4/n$ je vhodné zkontrolovat, ne automaticky vyřadit.
 :::
 
 ## Který model lze pro tyto stromy nejlépe obhájit?
 
-Posun mezi druhy, tedy `r render_glossary_term("aditivni-model", display = "aditivní model")` s průměrem kmene a druhem stromu, představuje pro tato data nejlépe obhajitelný model **ze tří posuzovaných kandidátů**. Oproti jedné společné přímce zachytí rozdíly mezi druhy. Různé sklony sice dosáhnou nejvyššího `r render_glossary_term("r2", display = "R²")`, ale jejich dodatečné `r render_glossary_term("sklon", display = "sklony")` nepřinesou dostatečný zisk podle `r render_glossary_term("adjustovane-r2", display = "adjustovaného R²")` ani `r render_glossary_term("aic", display = "AIC")`.
+Posun mezi druhy, tedy `r render_glossary_term("aditivni-model", display = "aditivní model")` s průměrem kmene a druhem stromu, představuje pro tato data nejlépe obhajitelný model **z pěti posuzovaných kandidátů**. Potřebuje oba prediktory: modely bez průměru kmene výšky téměř nepopisují a přidaný druh stromu zachytí rozdíly mezi druhy, které jedna společná přímka přehlíží. Různé sklony sice dosáhnou nejvyššího `r render_glossary_term("r2", display = "R²")`, ale jejich dodatečné `r render_glossary_term("sklon", display = "sklony")` nepřinesou dostatečný zisk podle `r render_glossary_term("adjustovane-r2", display = "adjustovaného R²")` ani `r render_glossary_term("aic", display = "AIC")`.
 
-Tento závěr zůstává podmíněný. Neříká, že je posun mezi druhy nejlepší ze všech možných modelů. `r render_glossary_term("residuum", display = "Residua")` všech tří kandidátů tvoří oblouk, takže přímky nevystihují zakřivený tvar vztahu. Data navíc obsahují omezený počet stromů, `r render_glossary_term("qq-graf", display = "Q–Q graf")` není přímý a pozorovací studie sama nedokládá příčinný `r render_glossary_term("efekt", display = "efekt")` druhu.
+Tento závěr zůstává podmíněný. Neříká, že je posun mezi druhy nejlepší ze všech možných modelů. `r render_glossary_term("residuum", display = "Residua")` všech tří kandidátů s průměrem kmene tvoří oblouk, takže přímky nevystihují zakřivený tvar vztahu. Data navíc obsahují omezený počet stromů, `r render_glossary_term("qq-graf", display = "Q–Q graf")` není přímý, nezávislost stromů jen předpokládáme, protože dokumentace neuvádí, jak byly vybrány, a pozorovací studie sama nedokládá příčinný `r render_glossary_term("efekt", display = "efekt")` druhu.
 
 ::: {.box-result title="Odpověď na hlavní otázku"}
 Dobrý model nepoznáme podle jediného čísla. Obhajoba musí propojit biologickou otázku, shodu s daty, složitost, `r render_glossary_term("diagnostika-modelu", display = "diagnostiku")`, interpretovatelnost a omezení dat.
 :::
 
-{{< pagebreak >}}
-
 ## Jak porovnávat modely bez automatického hledání?
 
 1. Položte biologickou otázku.
 2. Prohlédněte a zobrazte data.
-3. Definujte malou sadu biologicky zdůvodněných kandidátů.
+3. Definujte malou sadu biologicky zdůvodněných `r render_glossary_term("kandidatni-model", display = "kandidátů")`, včetně modelů s posuzovaným prediktorem a bez něj.
 4. Použijte pro všechny kandidáty stejnou `r render_glossary_term("odezva", display = "odezvu")` a stejná `r render_glossary_term("pozorovani", display = "pozorování")`.
-5. Porovnejte odhadnuté vztahy, `r render_glossary_term("residuum", display = "residua")`, `r render_glossary_term("r2", display = "R²")`, `r render_glossary_term("adjustovane-r2", display = "adjustované R²")` a `r render_glossary_term("aic", display = "AIC")`.
+5. Porovnejte odhadnuté vztahy, `r render_glossary_term("residuum", display = "residua")`, `r render_glossary_term("r2", display = "R²")`, `r render_glossary_term("adjustovane-r2", display = "adjustované R²")` a `r render_glossary_term("aic", display = "AIC")`; u dvojic modelů, které se liší jedním prediktorem, posuďte, zda ho model potřebuje.
 6. Zkontrolujte předpoklady a `r render_glossary_term("vlivne-pozorovani", display = "vlivná pozorování")`.
 7. Obhajte závěr a pojmenujte jeho omezení.
 
@@ -1918,22 +2414,23 @@ Funkce pro automatické přidávání a odebírání členů mohou vytvořit dlo
 
 ## Co bude následovat dál
 
-Všechny tři kandidáty jsme kreslili jako přímky, a jejich `r render_glossary_term("residuum", display = "residua")` přesto tvoří oblouk. Problém tedy není jen ve volbě `r render_glossary_term("prediktor", display = "prediktorů")`: vztah výšky a průměru kmene je `r render_glossary_term("nelinearita", display = "nelineární")`. V následující lekci se naučíme popisovat tvar `r render_glossary_term("rozdeleni", display = "rozdělení")` hodnot i tvar vztahu a uvidíme, jak může vhodná `r render_glossary_term("transformace", display = "transformace")` proměnných pomoci `r render_glossary_term("linearni-model", display = "lineárnímu modelu")` popsat i zakřivený vztah. Kandidátní tvary vztahu budeme stejně jako v této lekci porovnávat až poté, co je biologicky zdůvodníme.
+Všechny tři kandidáty s průměrem kmene jsme kreslili jako přímky, a jejich `r render_glossary_term("residuum", display = "residua")` přesto tvoří oblouk. Problém tedy není jen ve volbě `r render_glossary_term("prediktor", display = "prediktorů")`: vztah výšky a průměru kmene je `r render_glossary_term("nelinearita", display = "nelineární")`. V následující lekci se naučíme popisovat tvar `r render_glossary_term("rozdeleni", display = "rozdělení")` hodnot i tvar vztahu a uvidíme, jak může vhodná `r render_glossary_term("transformace", display = "transformace")` proměnných pomoci `r render_glossary_term("linearni-model", display = "lineárnímu modelu")` popsat i zakřivený vztah. Kandidátní tvary vztahu budeme stejně jako v této lekci porovnávat až poté, co je biologicky zdůvodníme.
 
 ## Shrnutí
 
 - `r render_glossary_term("r2", display = "R²")` je podíl `r render_glossary_term("variabilita", display = "variability")` `r render_glossary_term("odezva", display = "odezvy")`, který model zachytil v datech; počítá se z `r render_glossary_term("celkovy-soucet-ctvercu", display = "celkového součtu čtverců")` a `r render_glossary_term("soucet-ctvercu-residui", display = "součtu čtverců residuí")`.
-- R² po přidání členu do vnořeného `r render_glossary_term("linearni-model", display = "lineárního modelu")` nemůže klesnout, a proto samo nevybírá model.
+- R² po přidání členu do `r render_glossary_term("vnorene-modely", display = "vnořeného")` `r render_glossary_term("linearni-model", display = "lineárního modelu")` nemůže klesnout, a proto samo nevybírá model.
 - `r render_glossary_term("adjustovane-r2", display = "Adjustované R²")` a `r render_glossary_term("aic", display = "AIC")` vyvažují shodu a složitost, každé jinak; AIC má smysl jen jako rozdíl mezi modely se stejnou odezvou a stejnými `r render_glossary_term("pozorovani", display = "pozorováními")`.
-- Kandidáty definujeme podle biologické otázky předtím, než porovnáme jejich skóre.
+- `r render_glossary_term("kandidatni-model", display = "Kandidáty")` definujeme podle biologické otázky předtím, než porovnáme jejich skóre.
+- O tom, zda model potřebuje určitý `r render_glossary_term("prediktor", display = "prediktor")`, rozhodujeme porovnáním modelu s ním a bez něj; jeho přínos závisí na tom, které další prediktory model obsahuje.
 - Konečná obhajoba musí zahrnout také `r render_glossary_term("diagnostika-modelu", display = "diagnostiku")`, interpretovatelnost a omezení dat.
 
 ### Závěrečná otázka
 
-Vyberte si biologickou otázku ze svého oboru. Jaké dva nebo tři `r render_glossary_term("kandidatni-model", display = "kandidátní modely")` byste sestavili ještě před analýzou a co by vás přesvědčilo, abyste dali přednost jednoduššímu z nich?
+Vyberte si biologickou otázku ze svého oboru. Jaké kandidátní modely byste sestavili ještě před analýzou, aby šlo posoudit, zda je každý prediktor potřeba, a co by vás přesvědčilo, abyste dali přednost jednoduššímu z nich?
 
 ::: {.box-result collapse="true" title="Možná odpověď"}
-Například otázka, jak hmotnost ptáčat závisí na jejich věku a na tom, zda hnízdo leží v lese, nebo ve městě. Kandidáty mohou být jedna společná přímka, rovnoběžné přímky pro les a město a přímky s různými sklony, pokud čekáme, že ptáčata v jednom prostředí přibývají rychleji. Jednoduššímu modelu bychom dali přednost, kdyby složitější model zlepšil shodu jen nepatrně (adjustované R² by kleslo a AIC by nebylo nižší), `r render_glossary_term("residuum", display = "residua")` jednoduššího modelu nevykazovala vzor a biologická otázka nevyžadovala rozdílné sklony.
+Například otázka, jak hmotnost ptáčat závisí na jejich věku a na tom, zda hnízdo leží v lese, nebo ve městě. Kandidáty mohou být nulový model, jedna společná přímka podle věku, průměry pro les a město bez věku, rovnoběžné přímky pro les a město a přímky s různými sklony, pokud čekáme, že ptáčata v jednom prostředí přibývají rychleji. Dvojice modelů s prostředím a bez něj pak ukážou, zda prostředí k predikci hmotnosti potřebujeme. Jednoduššímu modelu bychom dali přednost, kdyby složitější model zlepšil shodu jen nepatrně (adjustované R² by kleslo a AIC by nebylo nižší), `r render_glossary_term("residuum", display = "residua")` jednoduššího modelu nevykazovala vzor a biologická otázka nevyžadovala rozdílné sklony.
 :::
 
 ## Slovníček pojmů {.unnumbered}
